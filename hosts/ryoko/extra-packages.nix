@@ -5,4 +5,5 @@
 with pkgs;
 [
   # 示例：obsidian
+  antigravity-hub
 ]
