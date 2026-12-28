@@ -1,9 +1,59 @@
-{ lib, inputs, osConfig, config, ... }:
+{ lib, pkgs, inputs, osConfig, config, ... }:
 let
   cfg = osConfig.my.desktop.noctalia;
   zek = osConfig.my.desktop.zekNiri.enable;
   home = config.home.homeDirectory;
   wallpaper = osConfig.my.desktop.wallpaperDir;
+
+  # Noctalia v5 runs the carousel as a standalone Quickshell process. Pin the
+  # plugin source so activating the host does not depend on a network fetch at
+  # runtime; Noctalia discovers it under ~/.local/share/noctalia/plugins.
+  wallpaperCarouselSrc = pkgs.fetchFromGitHub {
+    owner = "motor-dev";
+    repo = "wallpaperCarousel";
+    rev = "0ed803b40736359d3b32aa9cd3aaf342b3695759";
+    hash = "sha256-Il96KqrTNS00sQDpd2jX+NjgGa74RqKBELxE7sM5OO0=";
+  };
+
+  # Carousel.qml decodes every thumbnail at the tile size (300x420). Qt keeps
+  # the source aspect ratio, so a 16:9 wallpaper is decoded at about 300x169
+  # and then magnified ~2.5x by PreserveAspectCrop, which makes the tiles look
+  # jagged. Decode at a bounding box large enough for the sheared tile and its
+  # hover/confirm scale, and enable mipmaps for the downscale.
+  #
+  # The tile is grown by 2px with 1px transparent padding, so the visible size
+  # stays the same while the slanted edge gets a 1px antialiased transition.
+  # The stock 3px border is a transparent inset that exposes the black scrim
+  # as a jagged frame, so the QML patch below forces it off. cardSpacing adds
+  # a visible gap between the scaled cards; raise it if they still feel close.
+  wallpaperCarousel = pkgs.runCommand "wallpaperCarousel-0.9.0" { } ''
+    cp -r ${wallpaperCarouselSrc} $out
+    chmod -R u+w $out
+
+    substituteInPlace $out/Carousel.qml \
+      --replace-fail 'readonly property real skewFactor: -0.35' \
+        'readonly property size thumbnailSourceSize: Qt.size(1600, 1600); readonly property int cardSpacing: 40; readonly property real skewFactor: -0.35' \
+      --replace-fail 'sourceSize: (carousel.heldIndex === delegateRoot.index) ? Qt.size(width, height) : Qt.size(carousel.itemWidth, carousel.itemHeight)' \
+        'sourceSize: carousel.thumbnailSourceSize' \
+      --replace-fail 'sourceSize: Qt.size(carousel.itemWidth, carousel.itemHeight)' \
+        'sourceSize: carousel.thumbnailSourceSize' \
+      --replace-fail 'sourceSize: carousel.thumbnailSourceSize' \
+        'sourceSize: carousel.thumbnailSourceSize; mipmap: true' \
+      --replace-fail 'width: isHeld ? (carousel.width * carousel.holdExpandRatio) : ((carousel.expandSelected && isCurrent) ? (carousel.itemWidth * carousel.expandMultiplier) : carousel.itemWidth)' \
+        'width: (isHeld ? (carousel.width * carousel.holdExpandRatio) : ((carousel.expandSelected && isCurrent) ? (carousel.itemWidth * carousel.expandMultiplier) : carousel.itemWidth)) + 2' \
+      --replace-fail 'height: isHeld ? (carousel.height * carousel.holdExpandRatio) : parent.height' \
+        'height: (isHeld ? (carousel.height * carousel.holdExpandRatio) : parent.height) + 2' \
+      --replace-fail 'readonly property real _pathLen: pathItemCount * carousel.itemWidth' \
+        'readonly property real _pathLen: pathItemCount * (carousel.itemWidth + carousel.cardSpacing)' \
+      --replace-fail 'spacing: 0' \
+        'spacing: carousel.cardSpacing' \
+      --replace-fail 'layer.enabled: opacity < 1 && opacity > 0 && !isConfirmed' \
+        'layer.enabled: opacity > 0; layer.textureSize: Qt.size(Math.ceil(width * 2), Math.ceil(height * 2)); layer.smooth: true' \
+      --replace-fail 'radius: carousel.enableRounding ? carousel.cornerRadius : 0' \
+        'anchors.margins: 1; radius: carousel.enableRounding ? carousel.cornerRadius : 0' \
+      --replace-fail 'readonly property int borderWidth: (root.cfg.borderWidth !== undefined) ? parseInt(root.cfg.borderWidth) : 3' \
+        'readonly property int borderWidth: 0'
+  '';
 in
 {
   imports = [ inputs.noctalia.homeModules.default ];
@@ -145,7 +195,9 @@ in
           # the proxy/network is available.
           plugins = {
             auto_update = "none";
-            enabled = [ ];
+            # Local plugin; its source is linked below, so no git fetch is
+            # needed. Git sources stay disabled until GitHub is reachable.
+            enabled = [ "yngwe/wallpaperCarousel" ];
             source = [
               {
                 kind = "git";
@@ -332,6 +384,16 @@ in
           };
         });
     };
+
+    # The plugin manifest declares Quickshell as a dependency and starts `qs`
+    # itself. Keep it in the profile explicitly instead of relying on DMS to
+    # provide it.
+    home.packages = [ pkgs.quickshell ];
+
+    # Noctalia v5 discovers hand-placed plugins in this directory as its local
+    # source. The store symlink is read-only; the plugin manager materializes
+    # its own copy under the state directory when the plugin is enabled.
+    xdg.dataFile."noctalia/plugins/wallpaperCarousel".source = wallpaperCarousel;
 
     # Reload Waybar whenever Noctalia resolves a new palette. The Waybar
     # template's own post_hook already does this, but the hook makes the

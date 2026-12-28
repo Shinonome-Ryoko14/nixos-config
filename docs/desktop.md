@@ -36,6 +36,37 @@ DMS 提供。`noctalia.nix` 关闭了 Noctalia 的通知守护进程、锁屏和
 ZEKniri 使用 Waybar 作为状态栏，因此 Noctalia 自己的 bar 保持关闭。Waybar 的配色由
 Noctalia 模板生成到 `~/.config/waybar/colors-noctalia.css`，切换壁纸时自动刷新。
 
+## 壁纸轮播器
+
+Noctalia v5 的 Wallpaper Carousel 插件以本地插件形式声明在
+`modules/home/desktop/niri/noctalia.nix`，源码固定到指定提交并链接到
+`~/.local/share/noctalia/plugins/wallpaperCarousel`。它通过 `noctalia.setWallpaper`
+应用壁纸，因此 Noctalia 配色、DMS 锁屏和 Waybar 配色都会同步更新。
+
+| 快捷键 | 作用 |
+| --- | --- |
+| `Mod+Shift+Return` | 打开或关闭壁纸轮播器 |
+| `Mod+Alt+Left` / `Mod+Alt+Right` | 高亮上一个 / 下一个壁纸 |
+
+插件依赖 `qs`（Quickshell），并需要 Noctalia 管理壁纸。插件设置（壁纸目录、缓存
+数量、动画参数等）在 Noctalia 设置 → 插件 → Wallpaper Carousel 中调整；壁纸目录
+留空时跟随 Noctalia 的壁纸目录。升级插件时同时更新 `rev` 与 `hash`，重新激活后重启
+Noctalia 用户服务。
+
+仓库里的本地派生会修改 `Carousel.qml`：把缩略图解码尺寸从卡片尺寸（默认
+`300x420`）提高到 `1600x1600`，并启用 `mipmap`。否则 16:9 壁纸会被解码成约
+`300x169`，再被 `PreserveAspectCrop` 放大到竖版卡片，产生明显锯齿。提高解码尺寸
+会增加内存占用；若内存紧张，可把插件设置里的 **Cache Size** 从 30 降到 15。
+
+同一个派生还给每张卡片的斜切边缘加了 1px 透明边距和 2x layer，让边缘有 1px 抗锯齿。
+插件默认的 3px **Border Width** 实际是透明内边距，会露出黑色遮罩，在斜切边上形成黑色
+锯齿边框，所以这个派生直接把 Border Width 固定为 `0`；插件设置里的 Border Width
+不再生效。
+
+卡片间距由本地派生里的 `cardSpacing = 40` 控制（`Carousel.qml` 的 `ListView` 和
+`PathView` 都会使用它）。如果觉得还是太近或太远，修改 `noctalia.nix` 补丁里的 `40`
+即可。若想圆角，可把 **Corner Radius** 调到 2px。
+
 ## 锁屏
 
 - 手动锁屏：**Super+L**，对应 `dms ipc call lock lock`。

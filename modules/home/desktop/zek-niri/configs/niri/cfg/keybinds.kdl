@@ -16,7 +16,11 @@ binds {
     Ctrl+MouseMiddle                    hotkey-overlay-title="Open ZEKniri menu" { spawn-sh "exec ZEK-menu --middle"; }
 
     // --- Noctalia ---
-    Mod+Shift+Return                    hotkey-overlay-title="Open Wallpaper Selector: noctalia wallpaper toggle" { spawn-sh "noctalia msg panel-toggle wallpaper"; }
+    // Wallpaper Carousel (Noctalia plugin). The stock Noctalia wallpaper panel
+    // is still reachable from the control center.
+    Mod+Shift+Return                    hotkey-overlay-title="Open Wallpaper Carousel" { spawn-sh "noctalia msg plugin yngwe/wallpaperCarousel:service all toggle"; }
+    Mod+Alt+Left                        hotkey-overlay-title="Previous Wallpaper: carousel" { spawn-sh "noctalia msg plugin yngwe/wallpaperCarousel:service all prev"; }
+    Mod+Alt+Right                       hotkey-overlay-title="Next Wallpaper: carousel" { spawn-sh "noctalia msg plugin yngwe/wallpaperCarousel:service all next"; }
     Mod+S                               hotkey-overlay-title="Open Control Center: noctalia controlCenter" { spawn-sh "noctalia msg panel-toggle control-center"; }
     Mod+Shift+S                         hotkey-overlay-title="Open Settings: noctalia settings" { spawn-sh "noctalia msg settings-toggle"; }
     Mod+CTRL+Return                     hotkey-overlay-title="Open App Launcher: noctalia launcher" { spawn-sh "noctalia msg panel-toggle launcher"; }
