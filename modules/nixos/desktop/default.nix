@@ -44,6 +44,8 @@ in
       configHome = config.my.user.home;
     };
 
+    hardware.graphics.enable = lib.mkDefault true;
+    security.rtkit.enable = lib.mkDefault true;
     security.polkit.enable = true;
     services.gnome.gnome-keyring.enable = true;
     # Nautilus: removable disks, MTP phones, trash and remote file access.
@@ -73,6 +75,6 @@ in
       alsa.support32Bit = true;
       pulse.enable = true;
     };
-    users.users.${config.my.user.name}.extraGroups = [ "render" "audio" ];
+    users.users.${config.my.user.name}.extraGroups = [ "render" ];
   };
 }

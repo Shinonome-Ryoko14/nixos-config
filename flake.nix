@@ -22,15 +22,9 @@
       url = "github:sky1234762/ZEK-niri";
       flake = false;
     };
-    mark-shot.url = "github:jswysnemc/mark-shot";
-    rust-overlay = {
-      url = "github:oxalica/rust-overlay";
+    mark-shot = {
+      url = "github:jswysnemc/mark-shot";
       inputs.nixpkgs.follows = "nixpkgs";
-    };
-    xwayland-satellite = {
-      url = "github:Supreeeme/xwayland-satellite";
-      inputs.nixpkgs.follows = "nixpkgs";
-      inputs.rust-overlay.follows = "rust-overlay";
     };
   };
 
@@ -44,8 +38,10 @@
 
       # Live installer stays independent of the installed host's shared modules.
       nixosConfigurations.installer = nixpkgs.lib.nixosSystem {
-        inherit system;
-        modules = [ ./hosts/installer ];
+        modules = [
+          { nixpkgs.hostPlatform = system; }
+          ./hosts/installer
+        ];
       };
 
       packages.${system}.installer-iso = self.nixosConfigurations.installer.config.system.build.isoImage;
@@ -59,6 +55,6 @@
         description = "Minimal Java 8 + embedded Tomcat 9 + javax Servlet/JSP executable JAR";
       };
 
-      formatter.x86_64-linux = nixpkgs.legacyPackages.x86_64-linux.nixpkgs-fmt;
+      formatter.x86_64-linux = nixpkgs.legacyPackages.x86_64-linux.nixfmt;
     };
 }

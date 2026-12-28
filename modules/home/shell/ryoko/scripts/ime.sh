@@ -24,11 +24,15 @@ case "$action" in
     fi
     ;;
   restart)
-    if have fcitx5-remote && fcitx5-remote --check >/dev/null 2>&1; then
-      fcitx5-remote -e || true
-      sleep 0.5
+    if have systemctl && systemctl --user cat fcitx5-daemon.service >/dev/null 2>&1; then
+      systemctl --user restart fcitx5-daemon.service
+    else
+      if have fcitx5-remote && fcitx5-remote --check >/dev/null 2>&1; then
+        fcitx5-remote -e || true
+        sleep 0.5
+      fi
+      fcitx5 -d
     fi
-    fcitx5 -d
     note "fcitx5 已重启"
     ;;
   deploy)

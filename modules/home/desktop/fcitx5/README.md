@@ -31,13 +31,11 @@ mellow 主题来自固定提交的 `fcitx5-mellow-themes`，在 `default.nix` �
 ### Rime 词库
 
 - 基础 schema 与词库：固定提交的 `rime-crane` 与 nixpkgs `rime-data`。
-- 用户词库：私有仓库 `git@github.com:lihaoze123/xhup-dicts.git`，克隆到
-  `~/src/xhup-dicts`。
+- 用户词库：默认保存在本地 `~/src/xhup-dicts`；如配置了 `my.desktop.fcitx5.xhupRepo`，
+  `rime.nix` 会在首次激活时自动克隆该仓库（离线或尚无 SSH 密钥时只警告，稍后手动克隆
+  并重新部署 Rime 即可）。
 - 生成的计算术语表：`dictionaries/computer-terms.txt` 与
   `dictionaries/computer-pinyin-overrides.txt`。
-
-`rime.nix` 在首次激活时尝试克隆用户词库；离线或尚无 SSH 密钥时只警告，稍后手动克隆
-并重新部署 Rime 即可。
 
 ### 查询与加词
 

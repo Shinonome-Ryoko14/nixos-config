@@ -15,6 +15,8 @@ in
   home.packages = lib.concatLists
     (lib.mapAttrsToList (name: ps: lib.optionals cfg.${name}.enable ps) packages);
 
+  programs.firefox.enable = cfg.firefox.enable;
+
   xdg.mimeApps = lib.mkIf cfg.edge.enable {
     enable = true;
     defaultApplications = lib.genAttrs [

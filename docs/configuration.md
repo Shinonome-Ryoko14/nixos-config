@@ -9,10 +9,10 @@
 | 开关 | 内容 |
 | --- | --- |
 | `desktop` | Niri、DankMaterialShell、Dank Greeter、Fcitx5/Rime、PipeWire、Nautilus、基础字体 |
-| `desktop.utilities` | ghostty、neovide、pavucontrol、GNOME 磁盘、baobab、Filelight |
+| `desktop.utilities` | neovide、pavucontrol、GNOME 磁盘、baobab、Filelight |
 | `desktop.noctalia` | Noctalia Shell 顶栏 |
 | `desktop.zekNiri` | ZEKniri 外观：Waybar、Noctalia 面板、niri 动画、模糊与主题 |
-| `apps.*` | Edge、Chrome、微信、QQ、网易云音乐、VS Code、mpv |
+| `apps.*` | Edge、Chrome、Firefox、微信、QQ、网易云音乐、VS Code、mpv |
 | `fonts.extra` | 额外中文与排版字体 |
 | `hardware.bluetooth` | 蓝牙及桌面小程序 |
 | `programs.appimage` / `nixLd` / `steam` | AppImage、外部程序加载器、Steam |
@@ -89,9 +89,10 @@ nix profile remove obsidian
 
 ## 开发环境
 
-系统不全局安装 GCC、Clang、Rust、JDK、Node、Bun、Python 开发环境和 IDE。Neovim
-只为自身附带 tree-sitter、gcc、Node.js 和 clangd，不启用 Node/Python/Ruby provider；
-项目需要的其他 LSP、编译器放入项目 devShell。
+共享模块默认不全局安装 Rust、JDK、Node、Bun、Python 等开发环境和 IDE，按项目通过 devShell
+提供；单机高频使用的基础工具链（例如 `hosts/ryoko/home.nix` 中的 `go_1_26`、`gnumake`、
+`gcc`）保留在对应主机配置中。Neovim 只为自身附带 tree-sitter、gcc、Node.js 和 clangd，
+不启用 Node/Python/Ruby provider；项目需要的其他 LSP、编译器放入项目 devShell。
 
 ```bash
 nix flake init -t /home/ryoko/nixos-config#project

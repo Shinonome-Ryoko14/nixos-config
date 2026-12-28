@@ -4,6 +4,8 @@ let
   zek = osConfig.my.desktop.zekNiri.enable;
   home = config.home.homeDirectory;
   wallpaper = osConfig.my.desktop.wallpaperDir;
+  defaultWallpaper = osConfig.my.desktop.defaultWallpaper;
+  primaryOutput = osConfig.my.desktop.primaryOutput;
 
   # Noctalia v5 runs the carousel as a standalone Quickshell process. Pin the
   # plugin source so activating the host does not depend on a network fetch at
@@ -152,9 +154,10 @@ in
             directory = wallpaper;
             fill_color = "surface";
             transition_on_startup = true;
-            default.path = "${wallpaper}/Image_1788066106777_803.jpg";
-            last.path = "${wallpaper}/Image_1788066106777_803.jpg";
-            monitors."eDP-1".path = "${wallpaper}/Image_1788066106777_803.jpg";
+          } // lib.optionalAttrs (defaultWallpaper != null) {
+            default.path = defaultWallpaper;
+            last.path = defaultWallpaper;
+            monitors.${primaryOutput}.path = defaultWallpaper;
           };
 
           shell = {
@@ -181,10 +184,8 @@ in
               "org.gnome.Nautilus"
               "firefox"
               "kitty"
-              "Alacritty"
               "mark-shot"
               "com.microsoft.Edge"
-              "com.mitchellh.ghostty"
             ];
             reserve_space = false;
           };
@@ -235,7 +236,7 @@ in
                 box_width = 396.0;
                 cx = 1698.0;
                 cy = 70.0;
-                output = "eDP-1";
+                output = primaryOutput;
                 placement_height = 1080.0;
                 placement_width = 1920.0;
                 rotation = 0.0;
@@ -255,7 +256,7 @@ in
                 box_width = 306.0;
                 cx = 168.0;
                 cy = 103.0;
-                output = "eDP-1";
+                output = primaryOutput;
                 placement_height = 1080.0;
                 placement_width = 1920.0;
                 rotation = -0.0;
@@ -273,7 +274,7 @@ in
                 box_width = 270.0;
                 cx = 150.0;
                 cy = 249.0;
-                output = "eDP-1";
+                output = primaryOutput;
                 placement_height = 1080.0;
                 placement_width = 1920.0;
                 rotation = -0.0;
@@ -296,7 +297,7 @@ in
                 box_width = 1908.0;
                 cx = 960.0;
                 cy = 1080.0;
-                output = "eDP-1";
+                output = primaryOutput;
                 placement_height = 1080.0;
                 placement_width = 1920.0;
                 rotation = -0.0;
@@ -321,7 +322,7 @@ in
                 box_width = 0.0;
                 cx = 1783.0;
                 cy = 181.0;
-                output = "eDP-1";
+                output = primaryOutput;
                 placement_height = 1080.0;
                 placement_width = 1920.0;
                 rotation = 0.0;
@@ -337,7 +338,7 @@ in
                 box_width = 180.0;
                 cx = 96.0;
                 cy = 435.0;
-                output = "eDP-1";
+                output = primaryOutput;
                 placement_height = 1080.0;
                 placement_width = 1920.0;
                 rotation = 0.0;

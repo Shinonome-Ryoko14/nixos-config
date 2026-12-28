@@ -374,10 +374,9 @@
  // 常用命令
  "custom/actions":{
    "format":"",
-   "tooltip-format":"左键：打开 Kitty 终端\n右键：打开 Alacritty 终端",
+   "tooltip-format":"左键：打开 Kitty 终端",
    // 一个神秘小bug,因为之前终端和wayabr在一个cgroup里，导致waybar寄连带终端一起寄，现在不会了
-   "on-click":"setsid -f systemd-run --user --scope --collect --quiet -- kitty",
-   "on-click-right":"setsid -f systemd-run --user --scope --collect --quiet -- alacritty"
+   "on-click":"setsid -f systemd-run --user --scope --collect --quiet -- kitty"
  }
 
 }

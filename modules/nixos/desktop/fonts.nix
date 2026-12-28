@@ -6,13 +6,12 @@ lib.mkIf config.my.desktop.enable {
   fonts = {
     packages = with pkgs; [
       material-design-icons
+      noto-fonts
       noto-fonts-cjk-sans
       noto-fonts-cjk-serif
       noto-fonts-color-emoji
       nerd-fonts.fira-code
     ] ++ lib.optionals cfg.extra.enable [
-      source-han-sans
-      source-han-serif
       wqy_zenhei
       lxgw-wenkai
       cm_unicode

@@ -2,7 +2,8 @@
 {
   config = lib.mkIf
     (osConfig.my.desktop.enable
-      && osConfig.my.desktop.noctalia.enable)
+      && osConfig.my.desktop.noctalia.enable
+      && !osConfig.my.desktop.zekNiri.enable)
     {
       home.packages = [ pkgs.wlogout ];
 

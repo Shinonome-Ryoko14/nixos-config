@@ -1,9 +1,3 @@
-    blur {
-      passes 2
-      offset 3.0
-      noise 0.02
-      saturation 1.4
-    }
     window-rule {
        geometry-corner-radius 12
        clip-to-geometry true
@@ -34,12 +28,6 @@
     
     window-rule {
     match app-id="kitty"
-    opacity 0.75
-    draw-border-with-background false
-    }
-    
-    window-rule {
-    match app-id="Alacritty"
     opacity 0.75
     draw-border-with-background false
     }

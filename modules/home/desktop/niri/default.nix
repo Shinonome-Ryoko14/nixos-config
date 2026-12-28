@@ -1,31 +1,17 @@
 { lib, pkgs, osConfig, ... }:
 {
-  imports = [ ./dms ./scratchpad.nix ./wlogout.nix ./fake-fullscreen.nix ./noctalia.nix ];
+  imports = [ ./dms ./keybinds.nix ./scratchpad.nix ./wlogout.nix ./fake-fullscreen.nix ./noctalia.nix ];
 
   config = lib.mkIf osConfig.my.desktop.enable {
     home.file.".background/wallpaper.jpg".source = ./wallpaper.jpg;
-    home.file.".face.icon".source = ./.face.icon;
+    home.file.".face.icon".source = lib.mkDefault ./.face.icon;
 
     xresources.properties = {
       "Xcursor.size" = lib.mkDefault 16;
-      "Xft.dpi" = 172;
+      "Xft.dpi" = lib.mkDefault 172;
     };
 
-    systemd.user.services.xwayland-satellite = {
-      Unit = {
-        After = [ "niri.service" ];
-        Requires = [ "niri.service" ];
-        PartOf = [ "graphical-session.target" ];
-      };
-      Install = {
-        WantedBy = [ "graphical-session.target" ];
-      };
-      Service = {
-        ExecStart = "${pkgs.xwayland-satellite}/bin/xwayland-satellite :3";
-        Restart = "on-failure";
-      };
-    };
-
+    # Modern Niri spawns xwayland-satellite on demand and manages DISPLAY itself.
     home.packages = [ pkgs.xwayland-satellite ];
   };
 }

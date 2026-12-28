@@ -73,7 +73,11 @@ in
 {
   imports = [ inputs.dms.homeModules.dank-material-shell ./plugins.nix ];
 
-  config = lib.mkIf cfg.enable {
+  config = lib.mkMerge [
+    {
+      programs.dank-material-shell.enable = lib.mkDefault osConfig.my.desktop.enable;
+    }
+    (lib.mkIf cfg.enable {
     home.pointerCursor = {
       enable = true;
       package = pkgs.bibata-cursors;
@@ -133,7 +137,6 @@ in
           then config.lib.file.mkOutOfStoreSymlink "${osConfig.my.configPath}/modules/home/desktop/niri/config.kdl"
           else ../config.kdl;
       };
-      "niri/dms-bindings.kdl".text = builtins.readFile ./binds.kdl;
     };
 
     home.activation.initializeDms = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
@@ -154,5 +157,6 @@ in
         ];
       };
     };
-  };
+  })
+  ];
 }

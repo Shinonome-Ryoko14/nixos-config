@@ -9,14 +9,21 @@ in
     then config.lib.file.mkOutOfStoreSymlink "${configPath}/modules/home/shell/neovim/nvim"
     else ./nvim;
 
-  # clangd 在没有 compile_commands.json 时默认调用 `clang`；用用户级配置指定
-  # wrapper PATH 里的 g++，否则 libstdc++ / bits/stdc++.h 无法解析。
+  # clangd 在没有 compile_commands.json 时默认调用 `clang`；按文件后缀拆分 C++ 与 C，
+  # 避免给 .c 文件注入 -std=c++23 / g++，同时保证 libstdc++ / bits/stdc++.h 正常解析。
   xdg.configFile."clangd/config.yaml" = {
     force = true;
     text = ''
+      If:
+        PathMatch: [.*\.cc$, .*\.cpp$, .*\.cxx$, .*\.hpp$, .*\.hh$, .*\.hxx$]
       CompileFlags:
         Compiler: g++
         Add: [-std=c++23]
+      ---
+      If:
+        PathMatch: [.*\.c$]
+      CompileFlags:
+        Compiler: gcc
     '';
   };
 

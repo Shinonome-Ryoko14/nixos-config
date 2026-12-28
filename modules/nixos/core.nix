@@ -1,25 +1,38 @@
-{ config, pkgs, ... }:
+{ config, lib, pkgs, inputs, ... }:
 let
   user = config.my.user;
 in
 {
   boot.loader = {
     grub = {
-      enable = true;
-      device = "nodev";
-      efiSupport = true;
-      useOSProber = true;
+      enable = lib.mkDefault true;
+      device = lib.mkDefault "nodev";
+      efiSupport = lib.mkDefault true;
+      useOSProber = lib.mkDefault true;
     };
     efi = {
-      canTouchEfiVariables = true;
-      efiSysMountPoint = "/boot";
+      canTouchEfiVariables = lib.mkDefault true;
+      efiSysMountPoint = lib.mkDefault "/boot";
     };
   };
   networking.networkmanager.enable = true;
   time.timeZone = "Asia/Shanghai";
   i18n.defaultLocale = "zh_CN.UTF-8";
 
-  nix.settings.experimental-features = [ "nix-command" "flakes" ];
+  nix = {
+    channel.enable = false;
+    registry.nixpkgs.flake = inputs.nixpkgs;
+    nixPath = [ "nixpkgs=${inputs.nixpkgs}" ];
+    settings = {
+      experimental-features = [ "nix-command" "flakes" ];
+      auto-optimise-store = true;
+      trusted-users = [ "root" "@wheel" ];
+      fallback = true;
+    };
+  };
+
+  zramSwap.enable = lib.mkDefault true;
+  services.fstrim.enable = lib.mkDefault true;
   environment.systemPackages = with pkgs; [
     vim
     git
@@ -44,6 +57,4 @@ in
   };
 
   nixpkgs.config.allowUnfree = true;
-
-  system.stateVersion = "25.05";
 }

@@ -3,6 +3,7 @@
 [
   "chrome"
   "edge"
+  "firefox"
   "mpv"
   "neteaseMusic"
   "qq"

@@ -19,7 +19,7 @@
 在仓库根目录执行：
 
 ```bash
-nix fmt                                # 使用 nixpkgs-fmt 格式化 Nix
+nix fmt                                # 使用 nixfmt 格式化 Nix
 nix flake check --no-build              # 检查 Flake 与配置求值
 nix flake check                        # 仅用户明确要求时执行含构建的 Flake 检查
 nixos-rebuild build --flake .#ryoko     # 仅用户明确要求时构建目标主机，不激活系统

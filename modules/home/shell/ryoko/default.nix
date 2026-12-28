@@ -2,7 +2,6 @@
 , pkgs
 , config
 , osConfig
-, inputs
 , ...
 }:
 let
@@ -25,14 +24,6 @@ let
 
   host = osConfig.networking.hostName;
   user = osConfig.my.user.name;
-
-  version =
-    if inputs.self ? shortRev then
-      inputs.self.shortRev
-    else if inputs.self ? dirtyShortRev then
-      inputs.self.dirtyShortRev
-    else
-      "unknown";
 
   appsJson = builtins.toJSON (mapAttrsToList (name: description: { inherit name description; }) catalog);
   appNames = concatStringsSep " " (builtins.attrNames catalog);
@@ -59,7 +50,6 @@ let
     RYOKO_FLAKE = flake;
     RYOKO_HOST = host;
     RYOKO_USER = user;
-    RYOKO_VERSION = version;
     RYOKO_APPS_JSON = appsJson;
     RYOKO_APP_NAMES = appNames;
     RYOKO_SELECTION = "${selection}/bin/ryoko-selection";
@@ -129,7 +119,7 @@ let
     };
     ime = {
       description = "输入法状态、重启、加词与同步";
-      inputs = with pkgs; [ fcitx5 ];
+      inputs = with pkgs; [ fcitx5 systemd ];
     };
     wall = {
       description = "切换壁纸";
@@ -201,6 +191,7 @@ let
     };
 
   commands = builtins.mapAttrs mkCommand commandSpecs;
+  commandPattern = concatStringsSep "|" (builtins.attrNames commandSpecs);
   visibleSpecs = filterAttrs (_: spec: !(spec.hidden or false)) commandSpecs;
   nameWidth = lib.foldl' (acc: name: max acc (stringLength name)) 0 (builtins.attrNames visibleSpecs);
   padRight = value: value + concatStringsSep "" (lib.genList (_: " ") (nameWidth - stringLength value));
@@ -212,15 +203,18 @@ let
 
   dispatcher = pkgs.writeShellApplication {
     name = "ryoko";
-    runtimeInputs = with pkgs; [ coreutils fzf ];
+    runtimeInputs = with pkgs; [ coreutils fzf git ];
     text = ''
-      version=${escapeShellArg version}
+      flake=${escapeShellArg flake}
       app_names=${escapeShellArg appNames}
 
-      usage() {
-        cat <<'RYOKO_USAGE'
-      ryoko ${version}
+      get_version() {
+        git -C "$flake" rev-parse --short HEAD 2>/dev/null || echo "unknown"
+      }
 
+      usage() {
+        printf 'ryoko %s\n\n' "$(get_version)"
+        cat <<'RYOKO_USAGE'
       用法: ryoko <命令> [参数]
 
       ${helpText}
@@ -241,8 +235,8 @@ let
 
       case "$cmd" in
         help|-h|--help) usage ;;
-        version|-V|--version) echo "ryoko $version" ;;
-        list|enable|disable|add|remove|search|try|info|where|apply|status|update|gen|gc|ime|wall|timer|lock|suspend|reboot|shutdown|power|git|upload|dashboard|completions)
+        version|-V|--version) echo "ryoko $(get_version)" ;;
+        ${commandPattern})
           exec "ryoko-$cmd" "$@" ;;
         *)
           if [ $# -ge 1 ]; then

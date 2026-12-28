@@ -50,7 +50,7 @@ in
     cli = {
       packages = mkOption {
         type = types.listOf types.package;
-        default = with pkgs; [ yazi fd fzf ripgrep eza bat gh jq just difftastic tmux ];
+        default = with pkgs; [ fd ripgrep gh jq just difftastic tmux ];
         description = "Base CLI packages; hosts may select a smaller set or add individual extra tools.";
       };
       extra.enable = mkEnableOption "commonly used command-line tools beyond the minimal system";
@@ -69,6 +69,35 @@ in
         description = ''
           Directory the desktop reads wallpapers from. Override it on hosts that
           use a localized XDG directory (for example ~/图片/wallpaper).
+        '';
+      };
+      defaultWallpaper = mkOption {
+        type = types.nullOr types.str;
+        default = null;
+        example = "/home/ryoko/图片/wallpaper/cover.jpg";
+        description = ''
+          Optional host-specific wallpaper path used to seed Noctalia's initial
+          wallpaper state. Leave null to let Noctalia pick from wallpaperDir.
+        '';
+      };
+      primaryOutput = mkOption {
+        type = types.str;
+        default =
+          let
+            names = builtins.attrNames cfg.desktop.outputs;
+          in
+          if names != [ ] then builtins.head names else "eDP-1";
+        defaultText = lib.literalExpression "first output in my.desktop.outputs, or \"eDP-1\"";
+        description = "Primary monitor connector name used by Noctalia desktop widgets and wallpaper state.";
+      };
+      fcitx5.xhupRepo = mkOption {
+        type = types.nullOr types.str;
+        default = null;
+        example = "git@github.com:your-user/xhup-dicts.git";
+        description = ''
+          Optional Git repository cloned into ~/src/xhup-dicts for syncing
+          personal Xiaohe (xhup) user dictionaries. Leave null to keep the
+          directory local without attempting a remote clone.
         '';
       };
       outputs = mkOption {
@@ -134,7 +163,7 @@ in
 
   config.assertions = map
     (name: requires cfg.apps.${name}.enable cfg.desktop.enable "apps.${name}" "desktop")
-    [ "edge" "chrome" "wechat" "qq" "neteaseMusic" "mpv" "vscode" ]
+    (builtins.attrNames appCatalog)
   ++ [
     (requires cfg.desktop.utilities.enable cfg.desktop.enable "desktop.utilities" "desktop")
     (requires cfg.desktop.noctalia.enable cfg.desktop.enable "desktop.noctalia" "desktop")

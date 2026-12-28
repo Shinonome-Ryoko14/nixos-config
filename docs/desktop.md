@@ -8,7 +8,7 @@
 | 引导 | systemd-boot | `hosts/ryoko/default.nix` |
 | 登录 | Dank Greeter（greetd + niri） | `modules/nixos/desktop/default.nix` |
 | 顶部栏 | Noctalia Shell | `modules/home/desktop/niri/noctalia.nix` |
-| 锁屏与空闲 | DMS 自带锁屏与 IdleService | `modules/home/desktop/niri/dms/binds.kdl`，空闲策略在 DMS 设置界面 |
+| 锁屏与空闲 | DMS 自带锁屏与 IdleService | `modules/home/desktop/niri/keybinds.nix`，空闲策略在 DMS 设置界面 |
 | 输入法 | Fcitx5 + Rime（小鹤音形） | `modules/home/desktop/fcitx5/` |
 
 ## 登录
@@ -67,9 +67,11 @@ Noctalia 用户服务。
 `PathView` 都会使用它）。如果觉得还是太近或太远，修改 `noctalia.nix` 补丁里的 `40`
 即可。若想圆角，可把 **Corner Radius** 调到 2px。
 
-## 锁屏
+## 锁屏与统一热键
 
-- 手动锁屏：**Super+L**，对应 `dms ipc call lock lock`。
+- 所有 Niri 快捷键（以 `Super` 为唯一 `Mod` 键）集中定义在 `modules/home/desktop/niri/keybinds.nix`，并生成 `~/.config/niri/keybinds.kdl` 供 ZEKniri 与常规布局共用；Scratchpad（`Mod+\``）由 `scratchpad.kdl` 接入。
+- 应用启动器：**Mod+Space**（Noctalia Launcher）；截图：**Print / Ctrl+Print / Alt+Print**（Niri 原生截图）；浏览器：**Mod+B**（Firefox）。
+- 手动锁屏：**Mod+Alt+L**，对应 `dms ipc call lock lock`。
 - 锁屏密码由 `dankshell` PAM 会话验证。
 - 锁屏背景跟随 Noctalia 当前壁纸。
 - 系统中没有启动 swayidle/swaylock，锁屏与空闲只由 DMS 管理。

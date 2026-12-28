@@ -1,4 +1,4 @@
-{ lib, pkgs, ... }:
+{ config, lib, pkgs, ... }:
 let
   catalog = import ../../modules/app-catalog.nix;
   enabledApps = import ./enabled-apps.nix;
@@ -20,6 +20,7 @@ in
       zekNiri.enable = true;
       # 本机沿用带中文目录名的壁纸目录。
       wallpaperDir = "/home/ryoko/图片/wallpaper";
+      defaultWallpaper = "${config.my.desktop.wallpaperDir}/Image_1788066106777_803.jpg";
       outputs."eDP-1" = {
         mode = "1920x1080@60.000";
         scale = 1;
@@ -40,14 +41,20 @@ in
   };
 
   boot.loader = {
-    grub.enable = lib.mkForce false;
-    systemd-boot.enable = lib.mkForce true;
+    grub.enable = false;
+    systemd-boot = {
+      enable = true;
+      configurationLimit = 15;
+      editor = false;
+    };
   };
 
-  hardware.graphics.enable = true;
-
   users.defaultUserShell = pkgs.zsh;
-  programs.zsh.enable = true;
+  programs.zsh = {
+    enable = true;
+    # Home Manager owns compinit; skip /etc/zshrc global compinit for faster startup.
+    enableGlobalCompInit = false;
+  };
 
   services.xserver.xkb = {
     layout = "us";
@@ -56,8 +63,6 @@ in
   console.keyMap = "us";
 
   services.printing.enable = true;
-  security.rtkit.enable = true;
-  programs.firefox.enable = true;
   programs.clash-verge = {
     enable = true;
     serviceMode = true;
@@ -65,11 +70,11 @@ in
     group = "users";
   };
 
-  programs.appimage.package = lib.mkForce (pkgs.appimage-run.override {
+  programs.appimage.package = pkgs.appimage-run.override {
     extraPkgs = pkgs: [ pkgs.libepoxy pkgs.libffi_3_3 ];
-  });
+  };
 
-  system.stateVersion = lib.mkForce "26.05";
+  system.stateVersion = "26.05";
 
   assertions = [
     {

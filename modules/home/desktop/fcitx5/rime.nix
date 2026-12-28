@@ -1,6 +1,10 @@
 { config, lib, pkgs, osConfig, ... }:
 let
-  inherit (import ./packages.nix { inherit pkgs lib; inherit (config.home) homeDirectory; })
+  inherit (import ./packages.nix {
+    inherit pkgs lib;
+    inherit (config.home) homeDirectory;
+    xhupRepo = osConfig.my.desktop.fcitx5.xhupRepo;
+  })
     fcitx5-rime-crane rime-crane-config-id rime-user-data-dir
     rime-user-dictionaries rime-user-dictionary-dir rime-user-dictionary-repo;
 in
@@ -26,16 +30,20 @@ lib.mkIf osConfig.my.desktop.enable {
     };
   };
 
-  # Clone the dictionary repository on a new machine. Failure (offline, no
-  # SSH key yet) only warns; clone it by hand later and redeploy Rime.
+  # Prepare ~/src/xhup-dicts on a new machine. Only clone a remote repository
+  # when my.desktop.fcitx5.xhupRepo is configured; otherwise keep a local dir.
   home.activation.cloneXhupDictionaries = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
     dictionary_dir=${lib.escapeShellArg rime-user-dictionary-dir}
     if [ ! -e "$dictionary_dir" ]; then
+      ${if rime-user-dictionary-repo != null then ''
       run mkdir -p -- "$(dirname -- "$dictionary_dir")"
       if ! GIT_SSH_COMMAND="${pkgs.openssh}/bin/ssh -o BatchMode=yes" \
-        run ${lib.getExe pkgs.git} clone --quiet ${rime-user-dictionary-repo} "$dictionary_dir"; then
+        run ${lib.getExe pkgs.git} clone --quiet ${lib.escapeShellArg rime-user-dictionary-repo} "$dictionary_dir"; then
         warnEcho "Could not clone ${rime-user-dictionary-repo} into $dictionary_dir; Xiaohe user words are unavailable until it is cloned."
       fi
+      '' else ''
+      run mkdir -p -- "$dictionary_dir"
+      ''}
     fi
   '';
 

@@ -3,6 +3,7 @@
 {
   edge = "Microsoft Edge";
   chrome = "Google Chrome";
+  firefox = "Mozilla Firefox";
   wechat = "微信";
   qq = "QQ";
   neteaseMusic = "网易云音乐（netease-cloud-music-gtk）";
