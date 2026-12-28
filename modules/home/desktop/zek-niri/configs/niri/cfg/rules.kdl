@@ -48,3 +48,11 @@
            blur false
        }
    }
+
+    layer-rule {
+        match namespace="^ryoko-bar(-island)?$"
+        background-effect {
+            xray false
+            blur false
+        }
+    }

@@ -18,6 +18,7 @@ in
       utilities.enable = true;
       noctalia.enable = true;
       zekNiri.enable = true;
+      bar = "quickshell";
       # 本机沿用带中文目录名的壁纸目录。
       wallpaperDir = "/home/ryoko/图片/wallpaper";
       defaultWallpaper = "${config.my.desktop.wallpaperDir}/Image_1788066106777_803.jpg";

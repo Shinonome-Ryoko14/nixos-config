@@ -2,6 +2,8 @@
 let
   cfg = osConfig.my.desktop.noctalia;
   zek = osConfig.my.desktop.zekNiri.enable;
+  useNoctaliaBar = osConfig.my.desktop.bar == "noctalia";
+  useWaybar = osConfig.my.desktop.bar == "waybar";
   home = config.home.homeDirectory;
   wallpaper = osConfig.my.desktop.wallpaperDir;
   defaultWallpaper = osConfig.my.desktop.defaultWallpaper;
@@ -105,7 +107,7 @@ in
             order = [ "main" ];
             main = {
               position = "top";
-              enabled = true;
+              enabled = useNoctaliaBar;
               thickness = 38;
               background_opacity = 0.82;
               compositor_blur = true;
@@ -120,16 +122,19 @@ in
               font_weight = 500;
               start = [ "launcher" "workspaces" ];
               center = [ "clock" ];
-              end = [ "tray" "network" "bluetooth" "volume" "battery" "control-center" "session" ];
+              end =
+                (lib.optional useNoctaliaBar "tray")
+                ++ [ "network" "bluetooth" "volume" "battery" "control-center" "session" ];
             };
           };
         }
         (lib.optionalAttrs zek {
-          # ZEKniri uses Waybar as the status bar; Noctalia's own bar stays off.
-          # Drop the tray widget as well so Noctalia releases
-          # org.kde.StatusNotifierWatcher for Waybar.
-          bar.main.enabled = false;
-          bar.main.end = [ "network" "bluetooth" "volume" "battery" "control-center" "session" ];
+          # Keep Noctalia's own bar disabled whenever an external bar
+          # (Quickshell or Waybar) owns the top edge and StatusNotifierWatcher.
+          bar.main.enabled = useNoctaliaBar;
+          bar.main.end =
+            (lib.optional useNoctaliaBar "tray")
+            ++ [ "network" "bluetooth" "volume" "battery" "control-center" "session" ];
 
           backdrop = {
             blur_intensity = 0.0;
@@ -396,14 +401,13 @@ in
     # its own copy under the state directory when the plugin is enabled.
     xdg.dataFile."noctalia/plugins/wallpaperCarousel".source = wallpaperCarousel;
 
-    # Reload Waybar whenever Noctalia resolves a new palette. The Waybar
-    # template's own post_hook already does this, but the hook makes the
-    # reload independent of template-apply coalescing during rapid wallpaper
-    # changes. reload-waybar.sh serialises and debounces the signal.
+    # Sync DMS lock screen wallpaper on wallpaper change. Only run Waybar's
+    # reload debounce script when the legacy Waybar backend is active; the
+    # Quickshell bar watches its generated colors.json directly via FileView.
     xdg.configFile."noctalia/hooks.toml" = lib.mkIf zek {
       text = ''
         [hooks]
-        colors_changed = "bash $HOME/.config/waybar/scripts/reload-waybar.sh || true"
+        ${lib.optionalString useWaybar ''colors_changed = "bash $HOME/.config/waybar/scripts/reload-waybar.sh || true"''}
         wallpaper_changed = "dms ipc call settings set lockScreenWallpaperPath \"$NOCTALIA_WALLPAPER_PATH\" >/dev/null 2>&1 || true"
       '';
     };
