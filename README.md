@@ -7,7 +7,7 @@
 新机器（或重装）复用当前配置，只需克隆后生成该机的硬件配置：
 
 ```bash
-git clone https://github.com/Shinonome-Ryoko14/NixOS-config.git ~/nixos-config
+git clone https://github.com/Shinonome-Ryoko14/nixos-config.git ~/nixos-config
 cd ~/nixos-config
 sudo nixos-generate-config --root / --show-hardware-config > hosts/ryoko/hardware-configuration.nix
 git add -N -f hosts/ryoko/hardware-configuration.nix
