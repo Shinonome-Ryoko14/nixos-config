@@ -1,4 +1,4 @@
-{ ... }:
+{ config, ... }:
 let
   # Powerline 胶囊字符用 JSON 转义，避免在 Nix 源文件里直接嵌 PUA 字符。
   # U+E0B6 左圆角 / U+E0B0 分隔箭头 / U+E0B4 右圆角
@@ -28,37 +28,22 @@ in
     enableCompletion = true;
     autosuggestion.enable = true;
     syntaxHighlighting.enable = true;
+    autocd = true;
 
-    oh-my-zsh = {
-      enable = true;
-      # 主题交给 starship，避免两套 prompt 冲突
-      theme = "";
-      plugins = [
-        "git"
-        "sudo"
-        "extract"
-        "colored-man-pages"
-      ];
-      extraConfig = ''
-        DISABLE_AUTO_UPDATE=true
-        DISABLE_UPDATE_PROMPT=true
-      '';
+    history = {
+      size = 10000;
+      save = 10000;
+      path = "${config.home.homeDirectory}/.zsh_history";
+      ignoreAllDups = true;
+      share = true;
     };
 
     shellAliases = {
-      ll = "ls -lah";
-      la = "ls -A";
-      grep = "rg";
       rebuild = "ryoko apply";
       update = "ryoko update";
     };
 
     initContent = ''
-      HISTSIZE=10000
-      SAVEHIST=10000
-      HISTFILE="$HOME/.zsh_history"
-      setopt HIST_IGNORE_ALL_DUPS SHARE_HISTORY AUTO_CD
-
       _ryoko() {
         local -a cmds
         if (( CURRENT == 2 )); then

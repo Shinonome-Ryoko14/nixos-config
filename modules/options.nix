@@ -50,7 +50,7 @@ in
     cli = {
       packages = mkOption {
         type = types.listOf types.package;
-        default = with pkgs; [ yazi fd fzf ripgrep eza bat gh jq just difftastic tmux ];
+        default = with pkgs; [ fd ripgrep gh jq just difftastic tmux ];
         description = "Base CLI packages; hosts may select a smaller set or add individual extra tools.";
       };
       extra.enable = mkEnableOption "commonly used command-line tools beyond the minimal system";

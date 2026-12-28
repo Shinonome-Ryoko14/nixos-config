@@ -1,12 +1,38 @@
 { lib, pkgs, osConfig, ... }:
 let
-  # Commit identity shared by Git and Jujutsu.
+  # Commit identity shared by Git and Jujutsu; hosts override without mkForce.
   identity = {
-    name = "ryoko";
-    email = "w13949636385@gmail.com";
+    name = lib.mkDefault "ryoko";
+    email = lib.mkDefault "w13949636385@gmail.com";
   };
 in
 {
+  programs.fzf = {
+    enable = true;
+    enableZshIntegration = true;
+  };
+
+  programs.yazi = {
+    enable = true;
+    enableZshIntegration = true;
+    shellWrapperName = "y";
+  };
+
+  programs.eza = {
+    enable = true;
+    enableZshIntegration = true;
+    icons = "auto";
+    git = true;
+  };
+
+  programs.bat.enable = true;
+
+  programs.nh = lib.mkIf osConfig.my.cli.extra.enable ({
+    enable = true;
+  } // lib.optionalAttrs (osConfig.my.configPath != null) {
+    flake = osConfig.my.configPath;
+  });
+
   programs.git = {
     enable = true;
     settings = {
@@ -47,7 +73,6 @@ in
     ouch
     iperf
     jjui
-    nh
     nix-search-tv
     nur.repos.lihaoze123.cloudflare-cli
     # tobi/try with the NixOS shebang fix.

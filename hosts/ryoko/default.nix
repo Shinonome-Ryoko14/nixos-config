@@ -50,7 +50,11 @@ in
   };
 
   users.defaultUserShell = pkgs.zsh;
-  programs.zsh.enable = true;
+  programs.zsh = {
+    enable = true;
+    # Home Manager owns compinit; skip /etc/zshrc global compinit for faster startup.
+    enableGlobalCompInit = false;
+  };
 
   services.xserver.xkb = {
     layout = "us";
