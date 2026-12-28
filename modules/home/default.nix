@@ -30,6 +30,4 @@
     # nix related
     nix-output-monitor
   ];
-
-  home.stateVersion = "25.05";
 }

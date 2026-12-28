@@ -90,6 +90,16 @@ in
         defaultText = lib.literalExpression "first output in my.desktop.outputs, or \"eDP-1\"";
         description = "Primary monitor connector name used by Noctalia desktop widgets and wallpaper state.";
       };
+      fcitx5.xhupRepo = mkOption {
+        type = types.nullOr types.str;
+        default = null;
+        example = "git@github.com:your-user/xhup-dicts.git";
+        description = ''
+          Optional Git repository cloned into ~/src/xhup-dicts for syncing
+          personal Xiaohe (xhup) user dictionaries. Leave null to keep the
+          directory local without attempting a remote clone.
+        '';
+      };
       outputs = mkOption {
         type = types.attrsOf (types.submodule {
           options = {

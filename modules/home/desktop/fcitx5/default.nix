@@ -28,7 +28,7 @@ in
         Hidden=true
       '';
       "fcitx5/profile" = {
-        source = ./config/profile;
+        source = lib.mkDefault ./config/profile;
         force = true;
       };
       "fcitx5/conf/classicui.conf" = {

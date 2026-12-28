@@ -1,5 +1,5 @@
 # Rime (Xiaohe/rime-crane) data shared by rime.nix and xhup.nix.
-{ pkgs, lib, homeDirectory }:
+{ pkgs, lib, homeDirectory, xhupRepo ? null }:
 let
   # Keep Python entry points beside their shared module in the store.
   xhup-script-bundle = name: files: pkgs.runCommand name { } ''
@@ -21,7 +21,7 @@ let
     "xhup.user.coding.dict.yaml"
     "xhup.user.work.dict.yaml"
   ];
-  rime-user-dictionary-repo = "git@github.com:lihaoze123/xhup-dicts.git";
+  rime-user-dictionary-repo = xhupRepo;
   rime-crane-config-id = builtins.hashString "sha256" ''
     ${rime-crane-rev}
     ${pkgs.rime-data}
