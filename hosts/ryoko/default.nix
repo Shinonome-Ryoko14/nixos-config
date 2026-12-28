@@ -58,7 +58,12 @@ in
   services.printing.enable = true;
   security.rtkit.enable = true;
   programs.firefox.enable = true;
-  programs.clash-verge.enable = true;
+  programs.clash-verge = {
+    enable = true;
+    serviceMode = true;
+    tunMode = true;
+    group = "users";
+  };
 
   programs.appimage.package = lib.mkForce (pkgs.appimage-run.override {
     extraPkgs = pkgs: [ pkgs.libepoxy pkgs.libffi_3_3 ];
