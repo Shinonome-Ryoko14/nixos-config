@@ -1,6 +1,7 @@
 { lib, pkgs, osConfig, inputs, ... }:
 let
   cfg = osConfig.my.desktop.zekNiri;
+  useWaybar = osConfig.my.desktop.bar == "waybar";
   zek = inputs.zek-niri;
   wallpaperDir = osConfig.my.desktop.wallpaperDir;
 
@@ -50,18 +51,17 @@ lib.mkIf cfg.enable {
   home.sessionVariables.TERMINAL = "kitty";
 
   home.packages = with pkgs; [
-    waybar
     kitty
     cava
     fastfetch
-    pulseaudio # pactl, used by the waybar cava module
+    pulseaudio # pactl, used by audio utilities and optional waybar cava module
     ddcutil
     playerctl
     capitaine-cursors
     zekMenu
     zekCli
     inputs.mark-shot.packages.${pkgs.stdenv.hostPlatform.system}.default
-  ];
+  ] ++ lib.optional useWaybar pkgs.waybar;
 
   # Match the capitaine cursor used by the niri config, overriding DMS's Bibata.
   home.pointerCursor = {
@@ -78,7 +78,7 @@ lib.mkIf cfg.enable {
       source = niriConfig;
       recursive = true;
     };
-    "waybar" = {
+    "waybar" = lib.mkIf useWaybar {
       source = waybarConfig;
       recursive = true;
     };
@@ -98,7 +98,19 @@ lib.mkIf cfg.enable {
       source = ./configs/noctalia/templates;
       recursive = true;
     };
-    "noctalia/templates.toml".source = ./configs/noctalia/templates.toml;
+    "noctalia/templates.toml".text = ''
+      # Noctalia user templates generated for the active bar backend (${osConfig.my.desktop.bar}).
+      ${lib.optionalString (osConfig.my.desktop.bar == "quickshell") ''
+      [theme.templates.user.ryoko-bar]
+      input_path  = "$XDG_CONFIG_HOME/noctalia/templates/bar-colors.json"
+      output_path = "$XDG_CONFIG_HOME/quickshell/ryoko-bar/colors.json"
+      ''}${lib.optionalString useWaybar ''
+      [theme.templates.user.waybar]
+      input_path  = "$XDG_CONFIG_HOME/noctalia/templates/waybar-colors.css"
+      output_path = "$XDG_CONFIG_HOME/waybar/colors-noctalia.css"
+      post_hook   = "bash $HOME/.config/waybar/scripts/reload-waybar.sh || true"
+      ''}
+    '';
   };
 
   home.activation.zekNiriSeed = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
@@ -122,9 +134,11 @@ lib.mkIf cfg.enable {
     if [ ! -e "$HOME/.config/niri/animations.kdl" ]; then
       run install -m 0644 ${./configs/niri/animations.kdl} "$HOME/.config/niri/animations.kdl"
     fi
+    ${lib.optionalString useWaybar ''
     if [ ! -e "$HOME/.config/waybar/colors-noctalia.css" ]; then
       run install -m 0644 ${./configs/waybar/colors-noctalia.css} "$HOME/.config/waybar/colors-noctalia.css"
     fi
+    ''}
     if [ ! -e "$HOME/.config/noctalia/templates-apps.toml" ]; then
       run install -m 0644 ${./configs/noctalia/templates-apps.toml} "$HOME/.config/noctalia/templates-apps.toml"
     fi
@@ -136,9 +150,9 @@ lib.mkIf cfg.enable {
     fi
   '';
 
-  # Waybar is started by systemd instead of niri's spawn-at-startup so a
-  # SIGUSR2 palette reload crash is recovered automatically.
-  systemd.user.services.waybar = {
+  # Waybar is started by systemd only when the legacy Waybar backend is selected,
+  # so a SIGUSR2 palette reload crash is recovered automatically.
+  systemd.user.services.waybar = lib.mkIf useWaybar {
     Unit = {
       Description = "Waybar status bar";
       PartOf = [ "graphical-session.target" ];

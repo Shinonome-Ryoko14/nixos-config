@@ -59,8 +59,19 @@ in
     desktop = {
       enable = mkEnableOption "Niri with DankMaterialShell and Dank Greeter, Chinese input, audio and desktop utilities";
       utilities.enable = mkEnableOption "commonly used graphical tools: terminal, editor, audio and disk utilities";
-      noctalia.enable = mkEnableOption "Noctalia Shell bar replacing the DMS DankBar";
-      zekNiri.enable = mkEnableOption "ZEKniri look: Waybar bar, Noctalia panels, ZEK niri animations, blur and theme";
+      noctalia.enable = mkEnableOption "Noctalia Shell panels, dynamic palette and wallpaper engine";
+      zekNiri.enable = mkEnableOption "ZEKniri look: Noctalia panels, ZEK niri animations, blur and theme";
+      bar = mkOption {
+        type = types.enum [ "quickshell" "waybar" "noctalia" ];
+        default = if cfg.desktop.zekNiri.enable then "quickshell" else "noctalia";
+        defaultText = lib.literalExpression ''if config.my.desktop.zekNiri.enable then "quickshell" else "noctalia"'';
+        description = ''
+          Top status bar backend:
+          - "quickshell": custom floating pills + dynamic island QML bar with spring animations and full keyboard navigation.
+          - "waybar": legacy ZEKniri Waybar status bar (fallback option).
+          - "noctalia": Noctalia Shell's built-in top bar.
+        '';
+      };
       wallpaperDir = mkOption {
         type = types.str;
         default = "${cfg.user.home}/Pictures/wallpaper";
@@ -169,6 +180,8 @@ in
     (requires cfg.desktop.noctalia.enable cfg.desktop.enable "desktop.noctalia" "desktop")
     (requires cfg.desktop.zekNiri.enable cfg.desktop.enable "desktop.zekNiri" "desktop")
     (requires cfg.desktop.zekNiri.enable cfg.desktop.noctalia.enable "desktop.zekNiri" "desktop.noctalia")
+    (requires (cfg.desktop.enable && cfg.desktop.bar == "waybar") cfg.desktop.zekNiri.enable "desktop.bar = \"waybar\"" "desktop.zekNiri")
+    (requires (cfg.desktop.enable && cfg.desktop.bar == "noctalia") cfg.desktop.noctalia.enable "desktop.bar = \"noctalia\"" "desktop.noctalia")
     (requires cfg.fonts.extra.enable cfg.desktop.enable "fonts.extra" "desktop")
   ];
 }
