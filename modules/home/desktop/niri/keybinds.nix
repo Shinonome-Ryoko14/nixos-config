@@ -3,6 +3,7 @@ let
   cfg = osConfig.my.desktop;
   noctalia = cfg.noctalia.enable;
   zek = cfg.zekNiri.enable;
+  quickshellBar = cfg.bar == "quickshell";
 in
 {
   # Single source of truth for Niri keybindings (Mod = Super) shared across
@@ -32,6 +33,14 @@ in
           Mod+Alt+Right                        hotkey-overlay-title="Next Wallpaper: carousel" { spawn-sh "noctalia msg plugin yngwe/wallpaperCarousel:service all next"; }
           Mod+S                                hotkey-overlay-title="Open Control Center: Noctalia" { spawn-sh "noctalia msg panel-toggle control-center"; }
           Mod+Shift+S                          hotkey-overlay-title="Open Settings: Noctalia" { spawn-sh "noctalia msg settings-toggle"; }
+          ''}${lib.optionalString quickshellBar ''
+
+          // ────────────── Dynamic Top Bar (Quickshell) ──────────────
+          Mod+G                                hotkey-overlay-title="Focus Top Bar (Keyboard Nav)" { spawn "quickshell" "-c" "ryoko-bar" "ipc" "call" "bar" "toggleFocus"; }
+          Mod+I                                hotkey-overlay-title="Toggle Dynamic Island" { spawn "quickshell" "-c" "ryoko-bar" "ipc" "call" "bar" "toggleIsland"; }
+          Mod+Shift+I                          hotkey-overlay-title="Toggle Idle Inhibitor" { spawn "quickshell" "-c" "ryoko-bar" "ipc" "call" "bar" "toggleIdleInhibit"; }
+          Mod+Alt+P                            hotkey-overlay-title="Cycle Power Profile" { spawn "quickshell" "-c" "ryoko-bar" "ipc" "call" "bar" "cyclePowerProfile"; }
+          Mod+Shift+N                          hotkey-overlay-title="Toggle Do Not Disturb" { spawn "quickshell" "-c" "ryoko-bar" "ipc" "call" "bar" "toggleDnd"; }
           ''}
           // ────────────── DMS Services & Xiaohe (xhup) ──────────────
           Mod+Alt+L                            hotkey-overlay-title="Lock Screen: DMS" { spawn "dms" "ipc" "call" "lock" "lock"; }

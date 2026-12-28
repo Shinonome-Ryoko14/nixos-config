@@ -10,8 +10,9 @@
 | --- | --- |
 | `desktop` | Niri、DankMaterialShell、Dank Greeter、Fcitx5/Rime、PipeWire、Nautilus、基础字体 |
 | `desktop.utilities` | neovide、pavucontrol、GNOME 磁盘、baobab、Filelight |
-| `desktop.noctalia` | Noctalia Shell 顶栏 |
-| `desktop.zekNiri` | ZEKniri 外观：Waybar、Noctalia 面板、niri 动画、模糊与主题 |
+| `desktop.noctalia` | Noctalia Shell 面板、动态取色与壁纸引擎 |
+| `desktop.zekNiri` | ZEKniri 外观：Noctalia 面板、niri 动画、模糊与主题 |
+| `desktop.bar` | 顶栏后端：`quickshell`（默认悬浮胶囊 + 灵动岛 + 全键盘漫游）、`waybar`（回退）、`noctalia` |
 | `apps.*` | Edge、Chrome、Firefox、微信、QQ、网易云音乐、VS Code、mpv |
 | `fonts.extra` | 额外中文与排版字体 |
 | `hardware.bluetooth` | 蓝牙及桌面小程序 |
