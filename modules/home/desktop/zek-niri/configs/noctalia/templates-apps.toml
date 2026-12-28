@@ -1,8 +1,8 @@
-# 应用配色模板：Alacritty + cava
+# 应用配色模板：cava
 #
-# 始终启用：Noctalia 从当前壁纸取色后，会同时渲染 Alacritty 和 cava 的主题。
+# 始终启用：Noctalia 从当前壁纸取色后，会自动渲染 cava 的主题。
 # Waybar 固定使用 colors-noctalia.css，不再提供手动预设切换。
 
 [theme.templates]
 enable_builtin_templates = true
-builtin_ids = ["alacritty", "cava"]
+builtin_ids = ["cava"]

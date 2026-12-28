@@ -184,10 +184,8 @@ in
               "org.gnome.Nautilus"
               "firefox"
               "kitty"
-              "Alacritty"
               "mark-shot"
               "com.microsoft.Edge"
-              "com.mitchellh.ghostty"
             ];
             reserve_space = false;
           };

@@ -23,7 +23,7 @@
     ],
     "modules-center": [
         "custom/left_div#3",
-	// 左键开kitty，右键开alacritty
+	// 左键开 kitty
 	"custom/actions",
         "custom/wallpapers",
         "custom/screenshot",

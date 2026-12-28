@@ -52,7 +52,6 @@ lib.mkIf cfg.enable {
   home.packages = with pkgs; [
     waybar
     kitty
-    alacritty
     cava
     fastfetch
     pulseaudio # pactl, used by the waybar cava module
@@ -113,7 +112,6 @@ lib.mkIf cfg.enable {
       "$HOME/.config/waybar" \
       "$HOME/.config/noctalia" \
       "$HOME/.config/ZEKniri" \
-      "$HOME/.config/alacritty" \
       "$HOME/.config/cava" \
       "${wallpaperDir}"
 
@@ -123,9 +121,8 @@ lib.mkIf cfg.enable {
     # (目录权限由 mkdir 按当前用户创建,无需额外 chmod。)
 
     # Noctalia templates rewrite these files, so they are writable copies.
-    run cp -an ${./configs/alacritty}/. "$HOME/.config/alacritty/" || true
     run cp -an ${./configs/cava}/. "$HOME/.config/cava/" || true
-    run chmod -R u+w "$HOME/.config/alacritty" "$HOME/.config/cava"
+    run chmod -R u+w "$HOME/.config/cava"
 
     if [ ! -e "$HOME/.config/niri/animations.kdl" ]; then
       run install -m 0644 ${./configs/niri/animations.kdl} "$HOME/.config/niri/animations.kdl"

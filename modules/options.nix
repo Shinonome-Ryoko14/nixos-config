@@ -153,7 +153,7 @@ in
 
   config.assertions = map
     (name: requires cfg.apps.${name}.enable cfg.desktop.enable "apps.${name}" "desktop")
-    [ "edge" "chrome" "wechat" "qq" "neteaseMusic" "mpv" "vscode" ]
+    (builtins.attrNames appCatalog)
   ++ [
     (requires cfg.desktop.utilities.enable cfg.desktop.enable "desktop.utilities" "desktop")
     (requires cfg.desktop.noctalia.enable cfg.desktop.enable "desktop.noctalia" "desktop")

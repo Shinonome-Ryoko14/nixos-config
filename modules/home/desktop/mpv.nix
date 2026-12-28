@@ -24,7 +24,7 @@ lib.mkIf osConfig.my.apps.mpv.enable {
       volume = 100;
       volume-max = 130;
 
-      screenshot-directory = "~/Pictures/mpv";
+      screenshot-directory = "${builtins.dirOf osConfig.my.desktop.wallpaperDir}/mpv";
       screenshot-format = "png";
 
       slang = "chs,sc,zh-Hans,zh-CN,zh,chi,zho,cht,zh-Hant,eng,en";
@@ -37,6 +37,7 @@ lib.mkIf osConfig.my.apps.mpv.enable {
       sub-shadow-offset = 1;
 
       ytdl-format = "bestvideo[height<=?1440]+bestaudio/best";
+    } // lib.optionalAttrs osConfig.my.apps.edge.enable {
       ytdl-raw-options = "cookies-from-browser=edge";
     };
 

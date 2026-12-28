@@ -59,7 +59,6 @@ in
   console.keyMap = "us";
 
   services.printing.enable = true;
-  programs.firefox.enable = true;
   programs.clash-verge = {
     enable = true;
     serviceMode = true;
