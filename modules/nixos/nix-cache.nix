@@ -8,13 +8,14 @@ let
     url = "https://noctalia.cachix.org";
     key = "noctalia.cachix.org-1:pCOR47nnMEo5thcxNDtzWpOxNFQsBRglJzxWPp3dkU4=";
   };
-  desktopCaches = lib.optional config.my.desktop.enable noctaliaCache.url;
-  desktopKeys = lib.optional config.my.desktop.enable noctaliaCache.key;
+  noctaliaEnabled = config.my.desktop.enable && config.my.desktop.noctalia.enable;
+  desktopCaches = lib.optional noctaliaEnabled noctaliaCache.url;
+  desktopKeys = lib.optional noctaliaEnabled noctaliaCache.key;
 in
 {
   nix.settings = {
-    substituters = lib.mkForce (baseCaches ++ desktopCaches);
-    extra-substituters = lib.mkForce [ ];
-    extra-trusted-public-keys = lib.mkForce desktopKeys;
+    substituters = lib.mkBefore baseCaches;
+    extra-substituters = desktopCaches;
+    extra-trusted-public-keys = desktopKeys;
   };
 }

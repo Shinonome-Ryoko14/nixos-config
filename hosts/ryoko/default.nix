@@ -40,11 +40,13 @@ in
   };
 
   boot.loader = {
-    grub.enable = lib.mkForce false;
-    systemd-boot.enable = lib.mkForce true;
+    grub.enable = false;
+    systemd-boot = {
+      enable = true;
+      configurationLimit = 15;
+      editor = false;
+    };
   };
-
-  hardware.graphics.enable = true;
 
   users.defaultUserShell = pkgs.zsh;
   programs.zsh.enable = true;
@@ -56,7 +58,6 @@ in
   console.keyMap = "us";
 
   services.printing.enable = true;
-  security.rtkit.enable = true;
   programs.firefox.enable = true;
   programs.clash-verge = {
     enable = true;
@@ -65,11 +66,11 @@ in
     group = "users";
   };
 
-  programs.appimage.package = lib.mkForce (pkgs.appimage-run.override {
+  programs.appimage.package = pkgs.appimage-run.override {
     extraPkgs = pkgs: [ pkgs.libepoxy pkgs.libffi_3_3 ];
-  });
+  };
 
-  system.stateVersion = lib.mkForce "26.05";
+  system.stateVersion = "26.05";
 
   assertions = [
     {
