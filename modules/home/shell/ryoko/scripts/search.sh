@@ -2,14 +2,16 @@
 
 usage() {
   cat <<'EOF'
-用法: ryoko search [关键词]
+用法: ryoko search [-i|--interactive] [关键词]
 
-在终端中打开 fzf 选择软件包；非终端环境直接输出前 50 个匹配。
+在终端中打开 fzf 选择软件包；非终端环境直接输出前 50 个匹配（传入 -i 时强制打开 fzf）。
 EOF
 }
 
+interactive=0
 while [ $# -gt 0 ]; do
   case "$1" in
+    -i | --interactive) interactive=1; shift ;;
     -h | --help) usage; exit 0 ;;
     *) break ;;
   esac
@@ -22,7 +24,7 @@ package_list() {
   nix-search-tv print 2>/dev/null | grep '^nixpkgs/ ' || true
 }
 
-if [ ! -t 1 ]; then
+if [ "$interactive" = 0 ] && [ ! -t 1 ]; then
   package_list | sed 's|^nixpkgs/ ||' | grep -i -- "$query" | head -50 || true
   exit 0
 fi
