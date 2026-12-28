@@ -15,6 +15,10 @@ lib.mkIf config.my.desktop.enable {
       wqy_zenhei
       lxgw-wenkai
       cm_unicode
+    ] ++ lib.optionals config.my.desktop.zekNiri.enable [
+      nerd-fonts.jetbrains-mono
+      lxgw-wenkai-screen
+      font-awesome
     ];
     enableDefaultPackages = false;
     fontconfig.defaultFonts = {

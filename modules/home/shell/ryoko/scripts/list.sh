@@ -59,7 +59,7 @@ print_status() {
   if [ -n "$generation" ]; then
     printf '\n系统代际  %s\n' "$generation"
   fi
-  dirty=$(git -C "$RYOKO_FLAKE" status --porcelain | wc -l)
+  dirty=$({ git -C "$RYOKO_FLAKE" status --porcelain | grep -v 'hosts/.*/hardware-configuration.nix' || true; } | wc -l)
   printf '配置仓库  %s 个未提交改动\n' "$dirty"
   current_system=$(readlink -f /run/current-system 2>/dev/null || true)
   booted_system=$(readlink -f /run/booted-system 2>/dev/null || true)

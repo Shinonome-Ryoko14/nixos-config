@@ -45,7 +45,7 @@ case "$action" in
     exec ryoko-list -i
     ;;
   add)
-    selected=$(ryoko-search) || exit 0
+    selected=$(ryoko-search -i) || exit 0
     if [ -z "$selected" ]; then
       exit 0
     fi

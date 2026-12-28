@@ -183,7 +183,7 @@
     "status-icons": {
       "paused": "⏸",
     },
-    "toooltip": "{dynamic}",
+    "tooltip-format": "{dynamic}",
     "enable-tooltip-len-limits": true,
   },
   //logo+程序启动器
@@ -271,7 +271,7 @@
   },
   //swaync通知模块
   "custom/swaync": {
-    "tooltip": false,
+    "tooltip": true,
     "format": "{}",
     "return-type": "json",
     "exec": "~/.config/waybar/scripts/dms-notification.sh",
@@ -304,8 +304,8 @@
       "activated": "",
       "deactivated": "",
     },
-    // 这一项设置启动waybar的时候自动禁止熄屏
-    "start-activated":true,
+    // 默认不拦截自动锁屏/息屏，需要常亮时手动点击切换
+    "start-activated": false,
     "tooltip-format-activated": "自动熄屏已禁止",
     "tooltip-format-deactivated": "自动熄屏已开启",
     "on-click-right": "noctalia msg theme-mode-toggle"
