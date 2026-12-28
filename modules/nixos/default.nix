@@ -1,4 +1,4 @@
-{ config, lib, pkgs, inputs, system, ... }:
+{ config, lib, pkgs, inputs, ... }:
 {
   # Shared by every installed host; mkHost adds the host directory.
   imports = [
@@ -23,6 +23,6 @@
       exec ${pkgs.coreutils}/bin/mv --backup=numbered --no-target-directory -- "$1" "$1.backup"
     '');
     users.${config.my.user.name}.imports = [ ../home ] ++ config.my.home.imports;
-    extraSpecialArgs = { inherit inputs system; };
+    extraSpecialArgs = { inherit inputs; };
   };
 }

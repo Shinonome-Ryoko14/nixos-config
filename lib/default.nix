@@ -19,7 +19,7 @@ in
       hasHardware = builtins.pathExists hardware;
     in
     inputs.nixpkgs.lib.nixosSystem {
-      specialArgs = { inherit inputs; system = hostSystem; };
+      specialArgs = { inherit inputs; };
       modules = [
         ../modules/nixos
         ../hosts/${spec.name}
