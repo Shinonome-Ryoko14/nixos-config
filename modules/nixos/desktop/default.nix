@@ -45,6 +45,7 @@ in
     };
 
     hardware.graphics.enable = lib.mkDefault true;
+    hardware.i2c.enable = lib.mkIf cfg.zekNiri.enable (lib.mkDefault true);
     security.rtkit.enable = lib.mkDefault true;
     security.polkit.enable = true;
     services.gnome.gnome-keyring.enable = true;
@@ -75,6 +76,7 @@ in
       alsa.support32Bit = true;
       pulse.enable = true;
     };
-    users.users.${config.my.user.name}.extraGroups = [ "render" ];
+    users.users.${config.my.user.name}.extraGroups =
+      [ "render" ] ++ lib.optional cfg.zekNiri.enable "i2c";
   };
 }

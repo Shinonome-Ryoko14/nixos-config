@@ -57,19 +57,14 @@ lib.mkIf cfg.enable {
     pulseaudio # pactl, used by the waybar cava module
     ddcutil
     playerctl
-    wl-clipboard
     capitaine-cursors
-    nerd-fonts.jetbrains-mono
-    lxgw-wenkai-screen
-    font-awesome
-    pythonGtk
     zekMenu
     zekCli
     inputs.mark-shot.packages.${pkgs.stdenv.hostPlatform.system}.default
   ];
 
   # Match the capitaine cursor used by the niri config, overriding DMS's Bibata.
-  home.pointerCursor = lib.mkForce {
+  home.pointerCursor = {
     enable = true;
     package = pkgs.capitaine-cursors;
     name = "capitaine-cursors";
@@ -152,7 +147,7 @@ lib.mkIf cfg.enable {
     };
     Service = {
       ExecStart = "${pkgs.waybar}/bin/waybar";
-      ExecReload = "kill -SIGUSR2 $MAINPID";
+      ExecReload = "${pkgs.coreutils}/bin/kill -SIGUSR2 $MAINPID";
       Restart = "on-failure";
       RestartSec = 2;
     };

@@ -79,12 +79,12 @@ in
     }
     (lib.mkIf cfg.enable {
     home.pointerCursor = {
-      enable = true;
-      package = pkgs.bibata-cursors;
-      name = "Bibata-Modern-Ice";
-      size = 24;
-      gtk.enable = true;
-      x11.enable = true;
+      enable = lib.mkDefault true;
+      package = lib.mkDefault pkgs.bibata-cursors;
+      name = lib.mkDefault "Bibata-Modern-Ice";
+      size = lib.mkDefault 24;
+      gtk.enable = lib.mkDefault true;
+      x11.enable = lib.mkDefault true;
     };
 
     # Keep GTK on Adwaita: GTK4 indexes the whole Papirus cache at startup,
