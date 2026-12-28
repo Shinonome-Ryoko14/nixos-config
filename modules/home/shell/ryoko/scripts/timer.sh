@@ -31,11 +31,6 @@ parse_duration() {
 
 notify() {
   local message=$1
-  if [ "${RYOKO_DESKTOP:-0}" = 1 ] && have noctalia; then
-    if noctalia msg notification-show "ryoko timer" "$message" >/dev/null 2>&1; then
-      return 0
-    fi
-  fi
   if have notify-send; then
     notify-send "ryoko timer" "$message" || true
   fi
@@ -113,13 +108,11 @@ if [ "$background" = 1 ]; then
   meta="$timer_dir/$id"
   nohup bash -c '
     sleep "$1"
-    if [ "$4" = 1 ] && command -v noctalia >/dev/null 2>&1; then
-      noctalia msg notification-show "ryoko timer" "$2" >/dev/null 2>&1 || true
-    elif command -v notify-send >/dev/null 2>&1; then
+    if command -v notify-send >/dev/null 2>&1; then
       notify-send "ryoko timer" "$2" || true
     fi
     rm -f "$3"
-  ' _ "$seconds" "$message" "$meta" "$RYOKO_DESKTOP" >/dev/null 2>&1 &
+  ' _ "$seconds" "$message" "$meta" >/dev/null 2>&1 &
   pid=$!
   printf '%s\t%s\t%s\t%s\n' "$id" "$pid" "$end" "$message" >"$meta"
   printf '后台计时 %s（id: %s），到时通知\n' "$duration" "$id"
