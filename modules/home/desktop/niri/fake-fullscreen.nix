@@ -7,7 +7,7 @@ let
   };
 in
 {
-  config = lib.mkIf osConfig.my.desktop.enable {
+  config = lib.mkIf (osConfig.my.desktop.enable && !osConfig.my.desktop.zekNiri.enable) {
     home.packages = [ fakeFullscreen ];
   };
 }

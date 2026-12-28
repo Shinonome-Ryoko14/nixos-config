@@ -1,4 +1,4 @@
-{ lib, pkgs, ... }:
+{ config, lib, pkgs, ... }:
 let
   catalog = import ../../modules/app-catalog.nix;
   enabledApps = import ./enabled-apps.nix;
@@ -20,6 +20,7 @@ in
       zekNiri.enable = true;
       # 本机沿用带中文目录名的壁纸目录。
       wallpaperDir = "/home/ryoko/图片/wallpaper";
+      defaultWallpaper = "${config.my.desktop.wallpaperDir}/Image_1788066106777_803.jpg";
       outputs."eDP-1" = {
         mode = "1920x1080@60.000";
         scale = 1;

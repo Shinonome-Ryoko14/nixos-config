@@ -10,7 +10,6 @@ DMS 提供通知、锁屏、Spotlight、便签、截图和 xhup 插件；顶部�
 | `default.nix` | DMS 服务、Quickshell、初始设置与 niri 片段 |
 | `plugins.nix` | 计算器、翻译、番茄钟插件的固定版本与初始化 |
 | `initialize-plugins.py` | 首次启用插件，之后保留 GUI 修改 |
-| `binds.kdl` | DMS 快捷键，由 `default.nix` 安装为 `~/.config/niri/dms-bindings.kdl` |
 | `niri.kdl` | 未启用 ZEKniri 时的 niri 主配置 |
 
 `~/.config/DankMaterialShell/settings.json`、`session.json`、`plugin_settings.json`
@@ -37,7 +36,7 @@ DMS 提供通知、锁屏、Spotlight、便签、截图和 xhup 插件；顶部�
 ## xhup 与输入法
 
 DMS 的 `flypyXhup` 插件由 `../fcitx5/xhup.nix` 部署，提供小鹤音形字根图、反查和
-快速加词；快捷键见 `binds.kdl`。
+快速加词；所有 Niri / DMS / Noctalia 快捷键统一维护在 `../keybinds.nix`。
 
 ## 应用配置后
 

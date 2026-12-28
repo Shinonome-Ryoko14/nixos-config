@@ -1,7 +1,7 @@
 // Preserve the existing Niri layout and shortcuts, then apply DMS overrides.
 include "base.kdl"
+include "keybinds.kdl"
 include "scratchpad.kdl"
-include "dms-bindings.kdl"
 
 environment {
     QT_QPA_PLATFORMTHEME "qt5ct"

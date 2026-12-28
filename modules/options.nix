@@ -71,6 +71,25 @@ in
           use a localized XDG directory (for example ~/图片/wallpaper).
         '';
       };
+      defaultWallpaper = mkOption {
+        type = types.nullOr types.str;
+        default = null;
+        example = "/home/ryoko/图片/wallpaper/cover.jpg";
+        description = ''
+          Optional host-specific wallpaper path used to seed Noctalia's initial
+          wallpaper state. Leave null to let Noctalia pick from wallpaperDir.
+        '';
+      };
+      primaryOutput = mkOption {
+        type = types.str;
+        default =
+          let
+            names = builtins.attrNames cfg.desktop.outputs;
+          in
+          if names != [ ] then builtins.head names else "eDP-1";
+        defaultText = lib.literalExpression "first output in my.desktop.outputs, or \"eDP-1\"";
+        description = "Primary monitor connector name used by Noctalia desktop widgets and wallpaper state.";
+      };
       outputs = mkOption {
         type = types.attrsOf (types.submodule {
           options = {

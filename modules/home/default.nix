@@ -5,7 +5,6 @@
     ./desktop
     ./apps.nix
   ];
-  programs.dank-material-shell.enable = osConfig.my.desktop.enable;
   home.enableNixpkgsReleaseCheck = false;
 
   home.username = osConfig.my.user.name;
