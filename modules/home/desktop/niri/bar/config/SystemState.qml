@@ -13,26 +13,42 @@ Singleton {
     // --- Idle inhibitor state (bound to PanelWindow IdleInhibitor) ---
     property bool idleInhibited: false
 
-    // --- Transient feedback toast displayed smoothly inside the Dynamic Island ---
-    property string toastIcon: ""
-    property string toastText: ""
-    property bool toastVisible: false
+    // --- Live morphing OSD / Toast state rendered natively inside MorphingIsland ---
+    property bool osdActive: false
+    property string osdMode: "toast" // "volume" | "brightness" | "toast"
+    property real osdValue: 0.0      // 0.0 .. 1.0 for liquid progress bar
+    property string osdIcon: ""
+    property string osdLabel: ""
+    property string osdValueText: ""
+    property bool _audioBootstrapped: false
 
     function showToast(icon, text) {
-        root.toastIcon = icon;
-        root.toastText = text;
-        root.toastVisible = true;
-        toastHideTimer.restart();
+        root.osdMode = "toast";
+        root.osdIcon = icon;
+        root.osdLabel = text;
+        root.osdValueText = "";
+        root.osdActive = true;
+        osdHideTimer.restart();
+    }
+
+    function showGaugeOsd(mode, icon, label, value01, valueText) {
+        root.osdMode = mode;
+        root.osdIcon = icon;
+        root.osdLabel = label;
+        root.osdValue = Math.max(0.0, Math.min(1.0, value01));
+        root.osdValueText = valueText;
+        root.osdActive = true;
+        osdHideTimer.restart();
     }
 
     Timer {
-        id: toastHideTimer
-        interval: 1800
+        id: osdHideTimer
+        interval: 1850
         repeat: false
-        onTriggered: root.toastVisible = false
+        onTriggered: root.osdActive = false
     }
 
-    // --- PipeWire audio ---
+    // --- PipeWire audio (auto-triggers island OSD even on hardware media keys) ---
     PwObjectTracker {
         objects: Pipewire.defaultAudioSink ? [Pipewire.defaultAudioSink] : []
     }
@@ -45,6 +61,25 @@ Singleton {
         return isNaN(v) ? 0 : Math.round(v * 100);
     }
     readonly property bool audioMuted: !!(audioSink && audioSink.audio && audioSink.audio.muted)
+
+    onVolumePercentChanged: {
+        if (!_audioBootstrapped || !audioSink)
+            return;
+        showGaugeOsd("volume", volumeIcon(), audioMuted ? "已静音" : "音量", Math.min(1.0, volumePercent / 100.0), audioMuted ? "静音" : (volumePercent + "%"));
+    }
+
+    onAudioMutedChanged: {
+        if (!_audioBootstrapped || !audioSink)
+            return;
+        showGaugeOsd("volume", volumeIcon(), audioMuted ? "已静音" : "音量", audioMuted ? 0.0 : Math.min(1.0, volumePercent / 100.0), audioMuted ? "静音" : (volumePercent + "%"));
+    }
+
+    Timer {
+        interval: 1500
+        running: true
+        repeat: false
+        onTriggered: root._audioBootstrapped = true
+    }
 
     function volumeIcon() {
         if (audioMuted || volumePercent <= 0)
@@ -61,7 +96,8 @@ Singleton {
             const next = Math.max(0.0, Math.min(1.5, audioSink.audio.volume + deltaPercent / 100.0));
             audioSink.audio.muted = false;
             audioSink.audio.volume = next;
-            showToast(volumeIcon(), Math.round(next * 100) + "%");
+            const pct = Math.round(next * 100);
+            showGaugeOsd("volume", volumeIcon(), "音量", Math.min(1.0, pct / 100.0), pct + "%");
             return;
         }
         const arg = deltaPercent >= 0 ? (Math.abs(deltaPercent) + "%+") : (Math.abs(deltaPercent) + "%-");
@@ -72,7 +108,8 @@ Singleton {
     function toggleMute() {
         if (audioSink && audioSink.audio) {
             audioSink.audio.muted = !audioSink.audio.muted;
-            showToast(audioSink.audio.muted ? "󰝟" : "󰕾", audioSink.audio.muted ? "已静音" : (volumePercent + "%"));
+            const m = audioSink.audio.muted;
+            showGaugeOsd("volume", volumeIcon(), m ? "已静音" : "音量", m ? 0.0 : Math.min(1.0, volumePercent / 100.0), m ? "静音" : (volumePercent + "%"));
             return;
         }
         Quickshell.execDetached(["wpctl", "set-mute", "@DEFAULT_AUDIO_SINK@", "toggle"]);
@@ -202,7 +239,7 @@ Singleton {
         if (brightnessPercent >= 0) {
             const est = Math.max(5, Math.min(100, brightnessPercent + deltaPercent));
             brightnessPercent = est;
-            showToast(brightnessIcon(), "亮度 " + est + "%");
+            showGaugeOsd("brightness", brightnessIcon(), "屏幕亮度", est / 100.0, est + "%");
         } else {
             showToast("󰃠", "亮度 " + arg);
         }
@@ -213,7 +250,7 @@ Singleton {
         externalPresetIdx = (externalPresetIdx + 1) % externalPresets.length;
         const preset = externalPresets[externalPresetIdx];
         Quickshell.execDetached(["ddcutil", "--display", "1", "setvcp", "10", String(preset.value)]);
-        showToast(preset.icon, preset.label);
+        showGaugeOsd("brightness", preset.icon, "外接屏亮度", preset.value / 100.0, preset.value + "%");
     }
 
     Process {
