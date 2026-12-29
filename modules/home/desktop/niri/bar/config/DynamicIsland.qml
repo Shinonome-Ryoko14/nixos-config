@@ -125,7 +125,7 @@ Rectangle {
 
             Text {
                 text: SystemState.toastText
-                color: Theme.onPrimaryContainer
+                color: Theme.textOnPrimaryContainer
                 font.family: Theme.fontFamily
                 font.pixelSize: 12
                 font.weight: Font.Medium
@@ -141,7 +141,7 @@ Rectangle {
 
             Text {
                 text: root.timeText
-                color: Theme.onSurface
+                color: Theme.textOnSurface
                 font.family: Theme.fontFamily
                 font.pixelSize: 13
                 font.weight: Font.DemiBold
@@ -183,7 +183,7 @@ Rectangle {
             Text {
                 visible: root.showMedia && SystemState.mediaTitle.length > 0
                 text: SystemState.mediaTitle
-                color: Theme.onSurfaceVariant
+                color: Theme.textOnSurfaceVariant
                 font.family: Theme.fontFamily
                 font.pixelSize: 12
                 elide: Text.ElideRight
@@ -223,7 +223,7 @@ Rectangle {
 
             Text {
                 text: root.expanded ? "󰅃" : "󰅀"
-                color: (root.hovered || root.focused || root.expanded) ? Theme.primary : Theme.onSurfaceVariant
+                color: (root.hovered || root.focused || root.expanded) ? Theme.primary : Theme.textOnSurfaceVariant
                 font.family: Theme.fontFamily
                 font.pixelSize: 12
                 anchors.verticalCenter: parent.verticalCenter

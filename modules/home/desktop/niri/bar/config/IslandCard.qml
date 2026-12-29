@@ -187,7 +187,7 @@ FocusScope {
                             text: SystemState.hasMedia && SystemState.mediaTitle.length > 0
                                 ? SystemState.mediaTitle
                                 : root.dateText
-                            color: Theme.onSurface
+                            color: Theme.textOnSurface
                             font.family: Theme.fontFamily
                             font.pixelSize: 13
                             font.weight: Font.DemiBold
@@ -199,7 +199,7 @@ FocusScope {
                             text: SystemState.hasMedia
                                 ? (SystemState.mediaArtist.length > 0 ? SystemState.mediaArtist : root.dateText)
                                 : "无正在播放的媒体 · 点右侧控制中心查看更多"
-                            color: Theme.onSurfaceVariant
+                            color: Theme.textOnSurfaceVariant
                             font.family: Theme.fontFamily
                             font.pixelSize: 11
                             elide: Text.ElideRight
@@ -222,7 +222,7 @@ FocusScope {
                             }
                             Text {
                                 text: "󰒮"
-                                color: Theme.onSurface
+                                color: Theme.textOnSurface
                                 font.family: Theme.fontFamily
                                 font.pixelSize: 15
                             }
@@ -239,7 +239,7 @@ FocusScope {
                             }
                             Text {
                                 text: SystemState.mediaPlaying ? "󰏤" : "󰐊"
-                                color: SystemState.mediaPlaying ? Theme.primary : Theme.onSurface
+                                color: SystemState.mediaPlaying ? Theme.primary : Theme.textOnSurface
                                 font.family: Theme.fontFamily
                                 font.pixelSize: 16
                             }
@@ -255,7 +255,7 @@ FocusScope {
                             }
                             Text {
                                 text: "󰒭"
-                                color: Theme.onSurface
+                                color: Theme.textOnSurface
                                 font.family: Theme.fontFamily
                                 font.pixelSize: 15
                             }
@@ -287,7 +287,7 @@ FocusScope {
                         root.activateCurrent(true);
                     }
                     Text { text: "󰸉"; color: Theme.primary; font.family: Theme.fontFamily; font.pixelSize: 15 }
-                    Text { text: "壁纸"; color: Theme.onSurface; font.family: Theme.fontFamily; font.pixelSize: 12 }
+                    Text { text: "壁纸"; color: Theme.textOnSurface; font.family: Theme.fontFamily; font.pixelSize: 12 }
                 }
 
                 // 4: Screenshot
@@ -304,7 +304,7 @@ FocusScope {
                         root.activateCurrent(true);
                     }
                     Text { text: "󰹑"; color: Theme.secondary; font.family: Theme.fontFamily; font.pixelSize: 15 }
-                    Text { text: "截图"; color: Theme.onSurface; font.family: Theme.fontFamily; font.pixelSize: 12 }
+                    Text { text: "截图"; color: Theme.textOnSurface; font.family: Theme.fontFamily; font.pixelSize: 12 }
                 }
 
                 // 5: Clipboard
@@ -321,7 +321,7 @@ FocusScope {
                         root.activateCurrent(true);
                     }
                     Text { text: "󰅍"; color: Theme.tertiary; font.family: Theme.fontFamily; font.pixelSize: 15 }
-                    Text { text: "剪贴板"; color: Theme.onSurface; font.family: Theme.fontFamily; font.pixelSize: 12 }
+                    Text { text: "剪贴板"; color: Theme.textOnSurface; font.family: Theme.fontFamily; font.pixelSize: 12 }
                 }
 
                 // 6: Idle Inhibitor
@@ -337,13 +337,13 @@ FocusScope {
                     }
                     Text {
                         text: SystemState.idleInhibited ? "" : ""
-                        color: SystemState.idleInhibited ? Theme.tertiary : Theme.onSurfaceVariant
+                        color: SystemState.idleInhibited ? Theme.tertiary : Theme.textOnSurfaceVariant
                         font.family: Theme.fontFamily
                         font.pixelSize: 15
                     }
                     Text {
                         text: SystemState.idleInhibited ? "防息屏 开" : "防息屏 关"
-                        color: Theme.onSurface
+                        color: Theme.textOnSurface
                         font.family: Theme.fontFamily
                         font.pixelSize: 12
                     }
@@ -368,7 +368,7 @@ FocusScope {
                     }
                     Text {
                         text: SystemState.powerProfileLabel()
-                        color: Theme.onSurface
+                        color: Theme.textOnSurface
                         font.family: Theme.fontFamily
                         font.pixelSize: 12
                     }
@@ -388,7 +388,7 @@ FocusScope {
                         root.activateCurrent(true);
                     }
                     Text { text: ""; color: Theme.primary; font.family: Theme.fontFamily; font.pixelSize: 15 }
-                    Text { text: "控制中心"; color: Theme.onSurface; font.family: Theme.fontFamily; font.pixelSize: 12 }
+                    Text { text: "控制中心"; color: Theme.textOnSurface; font.family: Theme.fontFamily; font.pixelSize: 12 }
                 }
             }
 
@@ -397,7 +397,7 @@ FocusScope {
                 width: parent.width
                 horizontalAlignment: Text.AlignHCenter
                 text: "HJKL 移动 · Enter 执行 · Shift+Enter 副操作 · Esc 收起"
-                color: Theme.onSurfaceVariant
+                color: Theme.textOnSurfaceVariant
                 opacity: root.keyboardMode ? 0.85 : 0.55
                 font.family: Theme.fontFamily
                 font.pixelSize: 10

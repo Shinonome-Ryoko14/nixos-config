@@ -19,29 +19,29 @@ Singleton {
     // Palette hydrated from Noctalia's bar-colors.json (Tokyo-Night fallback)
     property string mode: "dark"
     property color background: "#1a1b26"
-    property color onBackground: "#c0caf5"
+    property color textOnBackground: "#c0caf5"
     property color surface: "#1a1b26"
-    property color onSurface: "#c0caf5"
+    property color textOnSurface: "#c0caf5"
     property color surfaceVariant: "#24283b"
-    property color onSurfaceVariant: "#9aa5ce"
+    property color textOnSurfaceVariant: "#9aa5ce"
     property color surfaceContainerLow: "#1f2335"
     property color surfaceContainer: "#24283b"
     property color surfaceContainerHigh: "#292e42"
     property color surfaceContainerHighest: "#333952"
     property color primary: "#7aa2f7"
-    property color onPrimary: "#15161e"
+    property color textOnPrimary: "#15161e"
     property color primaryContainer: "#2e3c64"
-    property color onPrimaryContainer: "#c0caf5"
+    property color textOnPrimaryContainer: "#c0caf5"
     property color secondary: "#bb9af7"
-    property color onSecondary: "#15161e"
+    property color textOnSecondary: "#15161e"
     property color secondaryContainer: "#3b2f5c"
-    property color onSecondaryContainer: "#e0d4ff"
+    property color textOnSecondaryContainer: "#e0d4ff"
     property color tertiary: "#7dcfff"
-    property color onTertiary: "#15161e"
+    property color textOnTertiary: "#15161e"
     property color tertiaryContainer: "#234054"
-    property color onTertiaryContainer: "#c9eeff"
+    property color textOnTertiaryContainer: "#c9eeff"
     property color error: "#f7768e"
-    property color onError: "#15161e"
+    property color textOnError: "#15161e"
     property color outline: "#565f89"
     property color outlineVariant: "#414868"
 
@@ -69,29 +69,29 @@ Singleton {
             if (typeof p.mode === "string")
                 root.mode = p.mode;
             root.background = colorOr(p, "background", root.background);
-            root.onBackground = colorOr(p, "on_background", root.onBackground);
+            root.textOnBackground = colorOr(p, "on_background", root.textOnBackground);
             root.surface = colorOr(p, "surface", root.surface);
-            root.onSurface = colorOr(p, "on_surface", root.onSurface);
+            root.textOnSurface = colorOr(p, "on_surface", root.textOnSurface);
             root.surfaceVariant = colorOr(p, "surface_variant", root.surfaceVariant);
-            root.onSurfaceVariant = colorOr(p, "on_surface_variant", root.onSurfaceVariant);
+            root.textOnSurfaceVariant = colorOr(p, "on_surface_variant", root.textOnSurfaceVariant);
             root.surfaceContainerLow = colorOr(p, "surface_container_low", root.surfaceContainerLow);
             root.surfaceContainer = colorOr(p, "surface_container", root.surfaceContainer);
             root.surfaceContainerHigh = colorOr(p, "surface_container_high", root.surfaceContainerHigh);
             root.surfaceContainerHighest = colorOr(p, "surface_container_highest", root.surfaceContainerHighest);
             root.primary = colorOr(p, "primary", root.primary);
-            root.onPrimary = colorOr(p, "on_primary", root.onPrimary);
+            root.textOnPrimary = colorOr(p, "on_primary", root.textOnPrimary);
             root.primaryContainer = colorOr(p, "primary_container", root.primaryContainer);
-            root.onPrimaryContainer = colorOr(p, "on_primary_container", root.onPrimaryContainer);
+            root.textOnPrimaryContainer = colorOr(p, "on_primary_container", root.textOnPrimaryContainer);
             root.secondary = colorOr(p, "secondary", root.secondary);
-            root.onSecondary = colorOr(p, "on_secondary", root.onSecondary);
+            root.textOnSecondary = colorOr(p, "on_secondary", root.textOnSecondary);
             root.secondaryContainer = colorOr(p, "secondary_container", root.secondaryContainer);
-            root.onSecondaryContainer = colorOr(p, "on_secondary_container", root.onSecondaryContainer);
+            root.textOnSecondaryContainer = colorOr(p, "on_secondary_container", root.textOnSecondaryContainer);
             root.tertiary = colorOr(p, "tertiary", root.tertiary);
-            root.onTertiary = colorOr(p, "on_tertiary", root.onTertiary);
+            root.textOnTertiary = colorOr(p, "on_tertiary", root.textOnTertiary);
             root.tertiaryContainer = colorOr(p, "tertiary_container", root.tertiaryContainer);
-            root.onTertiaryContainer = colorOr(p, "on_tertiary_container", root.onTertiaryContainer);
+            root.textOnTertiaryContainer = colorOr(p, "on_tertiary_container", root.textOnTertiaryContainer);
             root.error = colorOr(p, "error", root.error);
-            root.onError = colorOr(p, "on_error", root.onError);
+            root.textOnError = colorOr(p, "on_error", root.textOnError);
             root.outline = colorOr(p, "outline", root.outline);
             root.outlineVariant = colorOr(p, "outline_variant", root.outlineVariant);
         } catch (err) {
@@ -101,7 +101,7 @@ Singleton {
 
     FileView {
         id: paletteFile
-        path: Quickshell.env("HOME") + "/.config/quickshell/ryoko-bar/colors.json"
+        path: (Quickshell.env("XDG_CONFIG_HOME") || (Quickshell.env("HOME") + "/.config")) + "/quickshell/ryoko-bar/colors.json"
         watchChanges: true
         onLoaded: root.applyPalette(paletteFile.text())
         onFileChanged: paletteFile.reload()

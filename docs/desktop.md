@@ -7,7 +7,7 @@
 | --- | --- | --- |
 | 引导 | systemd-boot | `hosts/ryoko/default.nix` |
 | 登录 | Dank Greeter（greetd + niri） | `modules/nixos/desktop/default.nix` |
-| 顶部栏 | Noctalia Shell | `modules/home/desktop/niri/noctalia.nix` |
+| 顶部栏 | Quickshell 动态顶栏（Waybar / Noctalia 可选） | `modules/home/desktop/niri/bar/`，后端由 `my.desktop.bar` 选择 |
 | 锁屏与空闲 | DMS 自带锁屏与 IdleService | `modules/home/desktop/niri/keybinds.nix`，空闲策略在 DMS 设置界面 |
 | 输入法 | Fcitx5 + Rime（小鹤音形） | `modules/home/desktop/fcitx5/` |
 
@@ -28,13 +28,15 @@ reboot
 
 ## Noctalia 与 DMS
 
-Noctalia 负责顶部栏、桌面小组件与壁纸配色；通知、锁屏、Spotlight 与 xhup 插件仍由
+Noctalia 负责桌面小组件、壁纸配色与桌面面板；通知、锁屏、Spotlight 与 xhup 插件仍由
 DMS 提供。`noctalia.nix` 关闭了 Noctalia 的通知守护进程、锁屏和剪贴板，`dms/default.nix`
-的初始化脚本则确保 DMS 自带 bar 关闭，避免两套 bar 同时出现。Noctalia 每次换壁纸时，
+的初始化脚本则确保 DMS 自带 bar 关闭，避免多套 bar 同时出现。Noctalia 每次换壁纸时，
 `wallpaper_changed` 钩子会把新路径同步到 DMS 的 `lockScreenWallpaperPath`。
 
-ZEKniri 使用 Waybar 作为状态栏，因此 Noctalia 自己的 bar 保持关闭。Waybar 的配色由
-Noctalia 模板生成到 `~/.config/waybar/colors-noctalia.css`，切换壁纸时自动刷新。
+`my.desktop.bar` 选择顶部栏后端：默认 `quickshell` 使用悬浮胶囊与灵动岛动态顶栏；
+`waybar` 为 ZEKniri 旧版回退；`noctalia` 使用 Noctalia 自带顶栏。Quickshell 顶栏的配色由
+Noctalia 模板写入 `~/.config/quickshell/ryoko-bar/colors.json` 并热加载；回退到 Waybar
+时则由模板生成 `~/.config/waybar/colors-noctalia.css`，切换壁纸时自动刷新。
 
 ## 壁纸轮播器
 

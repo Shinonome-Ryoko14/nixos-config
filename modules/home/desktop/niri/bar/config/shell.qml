@@ -382,7 +382,7 @@ ShellRoot {
                                                         return Theme.primaryContainer;
                                                     if (modelData.hasWindows)
                                                         return Qt.rgba(Theme.secondary.r, Theme.secondary.g, Theme.secondary.b, 0.32);
-                                                    return Qt.rgba(Theme.onSurfaceVariant.r, Theme.onSurfaceVariant.g, Theme.onSurfaceVariant.b, 0.16);
+                                                    return Qt.rgba(Theme.textOnSurfaceVariant.r, Theme.textOnSurfaceVariant.g, Theme.textOnSurfaceVariant.b, 0.16);
                                                 }
 
                                                 Behavior on width {
@@ -395,7 +395,7 @@ ShellRoot {
                                                 Text {
                                                     anchors.centerIn: parent
                                                     text: String(wsDot.modelData.idx)
-                                                    color: wsDot.modelData.isActive ? Theme.onPrimary : Theme.onSurface
+                                                    color: wsDot.modelData.isActive ? Theme.textOnPrimary : Theme.textOnSurface
                                                     font.family: Theme.fontFamily
                                                     font.pixelSize: 11
                                                     font.weight: wsDot.modelData.isActive ? Font.Bold : Font.Medium
@@ -429,7 +429,7 @@ ShellRoot {
 
                                     Text {
                                         text: NiriState.activeWindowTitle.length > 0 ? NiriState.activeWindowTitle : "Desktop"
-                                        color: NiriState.activeWindowTitle.length > 0 ? Theme.onSurface : Theme.onSurfaceVariant
+                                        color: NiriState.activeWindowTitle.length > 0 ? Theme.textOnSurface : Theme.textOnSurfaceVariant
                                         font.family: Theme.fontFamily
                                         font.pixelSize: 12
                                         elide: Text.ElideRight
@@ -540,7 +540,7 @@ ShellRoot {
                                     Text {
                                         visible: SystemState.brightnessPercent >= 0
                                         text: SystemState.brightnessPercent + "%"
-                                        color: Theme.onSurface
+                                        color: Theme.textOnSurface
                                         font.family: Theme.fontFamily
                                         font.pixelSize: 12
                                     }
@@ -565,7 +565,7 @@ ShellRoot {
                                     }
                                     Text {
                                         text: SystemState.audioMuted ? "静音" : (SystemState.volumePercent + "%")
-                                        color: SystemState.audioMuted ? Theme.error : Theme.onSurface
+                                        color: SystemState.audioMuted ? Theme.error : Theme.textOnSurface
                                         font.family: Theme.fontFamily
                                         font.pixelSize: 12
                                     }
@@ -581,7 +581,7 @@ ShellRoot {
 
                                     Text {
                                         text: SystemState.networkIcon()
-                                        color: SystemState.networkType === "disconnected" ? Theme.onSurfaceVariant : Theme.secondary
+                                        color: SystemState.networkType === "disconnected" ? Theme.textOnSurfaceVariant : Theme.secondary
                                         font.family: Theme.fontFamily
                                         font.pixelSize: 14
                                     }
@@ -597,7 +597,7 @@ ShellRoot {
 
                                     Text {
                                         text: SystemState.bluetoothOn ? "󰂯" : "󰂲"
-                                        color: SystemState.bluetoothOn ? Theme.primary : Theme.onSurfaceVariant
+                                        color: SystemState.bluetoothOn ? Theme.primary : Theme.textOnSurfaceVariant
                                         font.family: Theme.fontFamily
                                         font.pixelSize: 14
                                     }
@@ -618,13 +618,13 @@ ShellRoot {
                                         text: SystemState.batteryIcon()
                                         color: (!SystemState.batteryCharging && SystemState.batteryPercent <= 20)
                                             ? Theme.error
-                                            : (SystemState.batteryCharging ? Theme.tertiary : Theme.onSurface)
+                                            : (SystemState.batteryCharging ? Theme.tertiary : Theme.textOnSurface)
                                         font.family: Theme.fontFamily
                                         font.pixelSize: 14
                                     }
                                     Text {
                                         text: SystemState.batteryPercent + "%"
-                                        color: (!SystemState.batteryCharging && SystemState.batteryPercent <= 20) ? Theme.error : Theme.onSurface
+                                        color: (!SystemState.batteryCharging && SystemState.batteryPercent <= 20) ? Theme.error : Theme.textOnSurface
                                         font.family: Theme.fontFamily
                                         font.pixelSize: 12
                                     }
@@ -642,7 +642,7 @@ ShellRoot {
 
                                     Text {
                                         text: SystemState.dndEnabled ? "󰂛" : "󰂚"
-                                        color: SystemState.dndEnabled ? Theme.secondary : Theme.onSurface
+                                        color: SystemState.dndEnabled ? Theme.secondary : Theme.textOnSurface
                                         font.family: Theme.fontFamily
                                         font.pixelSize: 14
                                     }
