@@ -16,11 +16,13 @@ Singleton {
     property var _focusedWindowId: null
 
     function _rebuildWorkspaces() {
-        const occupied = {};
+        const counts = {};
         for (const key in _windowsById) {
             const w = _windowsById[key];
-            if (w && w.workspace_id !== null && w.workspace_id !== undefined)
-                occupied[String(w.workspace_id)] = true;
+            if (w && w.workspace_id !== null && w.workspace_id !== undefined) {
+                const k = String(w.workspace_id);
+                counts[k] = (counts[k] || 0) + 1;
+            }
         }
         const sorted = _rawWorkspaces.slice().sort(function(a, b) {
             if (a.output !== b.output)
@@ -33,6 +35,7 @@ Singleton {
             const ws = sorted[i];
             if (ws.is_focused)
                 focusedIdx = ws.idx;
+            const winCount = counts[String(ws.id)] || 0;
             list.push({
                 id: ws.id,
                 idx: ws.idx,
@@ -40,7 +43,8 @@ Singleton {
                 output: ws.output || "",
                 isActive: !!ws.is_active,
                 isFocused: !!ws.is_focused,
-                hasWindows: !!occupied[String(ws.id)] || (ws.active_window_id !== null && ws.active_window_id !== undefined)
+                windowCount: winCount,
+                hasWindows: winCount > 0 || (ws.active_window_id !== null && ws.active_window_id !== undefined)
             });
         }
         root.focusedWorkspaceIdx = focusedIdx;

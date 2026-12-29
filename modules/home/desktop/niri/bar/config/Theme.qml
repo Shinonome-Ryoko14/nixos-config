@@ -7,16 +7,18 @@ import Quickshell.Io
 Singleton {
     id: root
 
-    // Design tokens
+    // Layout tokens
     readonly property string fontFamily: "JetBrainsMono Nerd Font Propo, LXGW WenKai Screen, Font Awesome 7 Free"
     readonly property int barHeight: 36
     readonly property int barMarginTop: 6
     readonly property int barMarginSide: 10
     readonly property int pillRadius: 18
-    readonly property int itemRadius: 12
-    readonly property int cardRadius: 18
+    readonly property int itemRadius: 14
+    readonly property int pressedRadius: 8
+    readonly property int islandExpandedRadius: 24
 
-    // Palette hydrated from Noctalia's bar-colors.json (Tokyo-Night fallback)
+    // Material You palette populated live from Noctalia's bar-colors.json.
+    // Note: QML reserves `on[A-Z]*` for signal handlers, so foreground roles use `textOn*`.
     property string mode: "dark"
     property color background: "#1a1b26"
     property color textOnBackground: "#c0caf5"
@@ -45,15 +47,21 @@ Singleton {
     property color outline: "#565f89"
     property color outlineVariant: "#414868"
 
-    // Translucent surfaces derived from active palette
-    readonly property color pillBg: Qt.rgba(surfaceContainer.r, surfaceContainer.g, surfaceContainer.b, 0.82)
-    readonly property color pillBgElevated: Qt.rgba(surfaceContainerHigh.r, surfaceContainerHigh.g, surfaceContainerHigh.b, 0.90)
-    readonly property color cardBg: Qt.rgba(surfaceContainerLow.r, surfaceContainerLow.g, surfaceContainerLow.b, 0.92)
-    readonly property color borderSubtle: Qt.rgba(outlineVariant.r, outlineVariant.g, outlineVariant.b, 0.55)
-    readonly property color borderHover: Qt.rgba(primary.r, primary.g, primary.b, 0.50)
-    readonly property color hoverFill: Qt.rgba(primary.r, primary.g, primary.b, 0.16)
-    readonly property color activeFill: Qt.rgba(primary.r, primary.g, primary.b, 0.26)
-    readonly property color focusFill: Qt.rgba(primary.r, primary.g, primary.b, 0.22)
+    // Translucent layered surfaces & specular glass highlights
+    readonly property bool isLight: mode === "light"
+    readonly property color pillBg: Qt.rgba(surfaceContainer.r, surfaceContainer.g, surfaceContainer.b, isLight ? 0.86 : 0.84)
+    readonly property color islandBg: Qt.rgba(surfaceContainerLow.r, surfaceContainerLow.g, surfaceContainerLow.b, isLight ? 0.90 : 0.90)
+    readonly property color islandExpandedBg: Qt.rgba(surfaceContainerLow.r, surfaceContainerLow.g, surfaceContainerLow.b, isLight ? 0.95 : 0.94)
+    readonly property color tileBg: Qt.rgba(surfaceContainerHigh.r, surfaceContainerHigh.g, surfaceContainerHigh.b, isLight ? 0.72 : 0.72)
+    readonly property color tooltipBg: Qt.rgba(surfaceContainerHighest.r, surfaceContainerHighest.g, surfaceContainerHighest.b, 0.95)
+    readonly property color borderSubtle: Qt.rgba(outlineVariant.r, outlineVariant.g, outlineVariant.b, isLight ? 0.45 : 0.50)
+    readonly property color borderHover: Qt.rgba(primary.r, primary.g, primary.b, 0.62)
+    readonly property color glassRim: isLight ? Qt.rgba(1, 1, 1, 0.55) : Qt.rgba(1, 1, 1, 0.11)
+    readonly property color glideFill: Qt.rgba(primary.r, primary.g, primary.b, isLight ? 0.14 : 0.16)
+    readonly property color focusFill: Qt.rgba(primary.r, primary.g, primary.b, isLight ? 0.18 : 0.22)
+    readonly property color trackColor: Qt.rgba(textOnSurfaceVariant.r, textOnSurfaceVariant.g, textOnSurfaceVariant.b, 0.24)
+    readonly property color emptyWorkspace: Qt.rgba(textOnSurfaceVariant.r, textOnSurfaceVariant.g, textOnSurfaceVariant.b, 0.22)
+    readonly property color occupiedWorkspace: Qt.rgba(secondary.r, secondary.g, secondary.b, 0.55)
 
     function colorOr(obj, key, fallback) {
         if (!obj || typeof obj[key] !== "string" || obj[key].length < 4)

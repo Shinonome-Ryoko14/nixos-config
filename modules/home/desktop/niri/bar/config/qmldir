@@ -1,6 +1,13 @@
+singleton Motion 1.0 Motion.qml
 singleton Theme 1.0 Theme.qml
 singleton NiriState 1.0 NiriState.qml
 singleton SystemState 1.0 SystemState.qml
+ArcGauge 1.0 ArcGauge.qml
 BarPill 1.0 BarPill.qml
-DynamicIsland 1.0 DynamicIsland.qml
-IslandCard 1.0 IslandCard.qml
+BarToolTip 1.0 BarToolTip.qml
+MorphPlayButton 1.0 MorphPlayButton.qml
+MorphingIsland 1.0 MorphingIsland.qml
+RippleEffect 1.0 RippleEffect.qml
+ScrollingLabel 1.0 ScrollingLabel.qml
+StandbyClock 1.0 StandbyClock.qml
+StateLayer 1.0 StateLayer.qml

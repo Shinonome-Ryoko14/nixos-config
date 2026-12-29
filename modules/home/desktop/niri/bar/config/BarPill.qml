@@ -1,15 +1,23 @@
 import QtQuick
 
+// Material 3 Expressive interactive bar control:
+// - Full-pill corner radius morphing to squircle on press
+// - Layered StateLayer + click-origin radial RippleEffect
+// - Subtle organic press recoil (no rubbery overscale jitter)
+// - Exposes tooltipText + hoverEntered/hoverExited for magnetic pill & tooltip sync
 Rectangle {
     id: root
 
     property bool focused: false
     property bool activeHighlight: false
     property color highlightColor: Theme.primary
-    property int horizontalPadding: 8
-    property int verticalPadding: 4
+    property color containerColor: "transparent"
+    property int horizontalPadding: 7
+    property int verticalPadding: 3
     property bool interactive: true
     property bool pulseActive: false
+    property string tooltipText: ""
+    property bool suppressOwnHoverBg: false // Set true when a magnetic parent glide draws hover fill
 
     readonly property bool hovered: mouseArea.containsMouse
     readonly property bool isPressed: mouseArea.pressed || pulseActive
@@ -18,73 +26,81 @@ Rectangle {
     signal rightClicked()
     signal middleClicked()
     signal wheeled(int deltaY)
+    signal hoverStateChanged(var pillItem, bool isHovered)
 
     default property alias content: innerRow.data
 
     function triggerPulse() {
+        ripple.startAt(width / 2, height / 2);
         pulseActive = true;
         pulseTimer.restart();
     }
 
-    implicitWidth: innerRow.implicitWidth + horizontalPadding * 2
-    implicitHeight: Math.max(26, innerRow.implicitHeight + verticalPadding * 2)
-    radius: Theme.itemRadius
+    implicitWidth: Math.max(28, innerRow.implicitWidth + horizontalPadding * 2)
+    implicitHeight: Math.max(28, innerRow.implicitHeight + verticalPadding * 2)
 
-    color: {
-        if (isPressed)
-            return Qt.rgba(highlightColor.r, highlightColor.g, highlightColor.b, 0.30);
-        if (focused)
-            return Theme.focusFill;
-        if (activeHighlight)
-            return Qt.rgba(highlightColor.r, highlightColor.g, highlightColor.b, 0.20);
-        if (hovered && interactive)
-            return Theme.hoverFill;
-        return "transparent";
-    }
+    // M3 Expressive corner morph: full pill at rest -> squircle when pressed
+    readonly property real restingRadius: Math.min(Theme.itemRadius, height / 2)
+    radius: isPressed ? Math.min(Theme.pressedRadius, height / 2) : restingRadius
 
-    border.width: (focused || (hovered && interactive) || activeHighlight) ? 1 : 0
-    border.color: {
-        if (focused)
-            return Theme.primary;
-        if (activeHighlight)
-            return Qt.rgba(highlightColor.r, highlightColor.g, highlightColor.b, 0.55);
-        if (hovered && interactive)
-            return Theme.borderHover;
-        return "transparent";
-    }
+    color: activeHighlight
+        ? Qt.rgba(highlightColor.r, highlightColor.g, highlightColor.b, 0.18)
+        : containerColor
+
+    border.width: activeHighlight ? 1 : 0
+    border.color: activeHighlight
+        ? Qt.rgba(highlightColor.r, highlightColor.g, highlightColor.b, 0.45)
+        : "transparent"
 
     scale: {
         if (!interactive)
             return 1.0;
         if (isPressed)
-            return 0.92;
-        if (focused)
-            return 1.05;
-        if (hovered)
-            return 1.04;
+            return 0.94;
         return 1.0;
     }
 
+    Behavior on radius {
+        NumberAnimation {
+            duration: Motion.fastSpatialMs
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: Motion.expressiveFastSpatial
+        }
+    }
+
     Behavior on scale {
-        SpringAnimation {
-            spring: 6.2
-            damping: 0.46
-            mass: 0.6
+        NumberAnimation {
+            duration: Motion.fastSpatialMs
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: Motion.expressiveFastSpatial
         }
     }
 
     Behavior on color {
         ColorAnimation {
-            duration: 150
-            easing.type: Easing.OutCubic
+            duration: Motion.fastEffectsMs
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: Motion.expressiveFastEffects
         }
     }
 
-    Behavior on border.color {
-        ColorAnimation {
-            duration: 150
-            easing.type: Easing.OutCubic
-        }
+    StateLayer {
+        anchors.fill: parent
+        enabled: root.interactive
+        hovered: root.hovered && !root.suppressOwnHoverBg
+        focused: root.focused && !root.suppressOwnHoverBg
+        pressed: root.isPressed
+        selected: root.activeHighlight
+        color: Theme.textOnSurface
+        selectedColor: root.highlightColor
+        layerRadius: root.radius
+    }
+
+    RippleEffect {
+        id: ripple
+        anchors.fill: parent
+        color: root.highlightColor
+        shapeRadius: root.radius
     }
 
     Row {
@@ -95,7 +111,7 @@ Rectangle {
 
     Timer {
         id: pulseTimer
-        interval: 120
+        interval: 150
         repeat: false
         onTriggered: root.pulseActive = false
     }
@@ -107,6 +123,15 @@ Rectangle {
         hoverEnabled: true
         cursorShape: root.interactive ? Qt.PointingHandCursor : Qt.ArrowCursor
         acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
+
+        onContainsMouseChanged: root.hoverStateChanged(root, containsMouse)
+
+        onPressed: mouse => {
+            if (mouse.button === Qt.LeftButton)
+                ripple.startAt(mouse.x, mouse.y);
+            else if (mouse.button === Qt.RightButton)
+                ripple.startAt(mouse.x, mouse.y);
+        }
 
         onClicked: mouse => {
             if (mouse.button === Qt.RightButton)
