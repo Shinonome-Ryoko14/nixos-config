@@ -391,7 +391,7 @@ Singleton {
     }
 
     function clearClipboard() {
-        Quickshell.execDetached(["dms", "cl", "clear"]);
+        Quickshell.execDetached(["dms", "clipboard", "clear"]);
         showToast("󰅍", "剪贴板已清空");
     }
 
